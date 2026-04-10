@@ -1,0 +1,22 @@
+# Project Memory Manifest
+
+- Project: `CodexBootstrap`
+- ProjectId: `proj-codex-bootstrap`
+- BootstrapMode: `rehydrate`
+- ActiveTask: `05_backlog/008.md`
+- ActiveConstraints:
+  - `Canonical project truth lives in PostgreSQL through KnowledgeHelper.`
+  - `Local workspace stays minimal and task-focused.`
+- CurrentFocus: `Materialize the local working set from KB and keep sync/prune explicit.`
+- ActiveADR: `03_decisions/009.md`
+- Materialize:
+  - `AGENTS.md`
+  - `README_AI.md`
+  - `ai/context/project_memory_manifest.md`
+  - `ai/context/next_steps.md`
+  - `ai/artifacts/RepoMap.md`
+- LastSync: `2026-04-07`
+- SourceOfTruth:
+  - `long_term_memory: PostgreSQL / KnowledgeHelper`
+  - `markdown_projection: generated audit layer`
+  - `local_workspace: execution snapshot`

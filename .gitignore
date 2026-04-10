@@ -1,0 +1,25 @@
+.venv/
+.idea/
+__pycache__/
+*.pyc
+.pytest_cache/
+tmp*/
+tests/_tmp_*/
+
+# Local/env secrets
+.env
+.env.*
+!.env.example
+.knowledgehelper.env
+
+# Generated/local data (must stay out of public repo)
+knowledge_base/
+source/
+source_updates/
+others/
+pre_light/
+docker_data/
+
+# Internal benchmarking artifacts
+benchmark_*.py
+Benchmark_MCP_vs_MD_*.md

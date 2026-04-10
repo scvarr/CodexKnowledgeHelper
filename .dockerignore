@@ -1,0 +1,12 @@
+.git
+.idea
+.venv
+__pycache__/
+*.pyc
+.pytest_cache/
+knowledge_base/
+source/
+source_updates/
+pre_light/data/
+docker_data/
+tests/_tmp_*/
