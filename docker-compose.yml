@@ -7,12 +7,12 @@ services:
     environment:
       POSTGRES_USER: "${POSTGRES_USER:-rag}"
       POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-rag}"
-      POSTGRES_DB: "${LIGHTRAG_POSTGRES_DB:-lightrag}"
+      POSTGRES_DB: "${KNOWLEDGEHELPER_POSTGRES_DB:-project_memory}"
     volumes:
       - postgres_data_clean:/var/lib/postgresql/16/main
       - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-rag} -d ${LIGHTRAG_POSTGRES_DB:-lightrag}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-rag} -d ${KNOWLEDGEHELPER_POSTGRES_DB:-project_memory}"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -52,10 +52,10 @@ services:
       [
         "sh",
         "-lc",
-        "python -m mcp_lightrag.db_bootstrap && python -c \"from mcp_lightrag.db.repositories import DBSettings; from mcp_lightrag.db.schema import apply_schema_mvp, apply_branch_schema_extension; s=DBSettings.from_env(); print(apply_schema_mvp(s)); print(apply_branch_schema_extension(s))\" && tail -f /dev/null",
+        "python -m mcp_knowledgehelper.db_bootstrap && python -c \"from mcp_knowledgehelper.db.repositories import DBSettings; from mcp_knowledgehelper.db.schema import apply_schema_mvp, apply_branch_schema_extension, apply_schema_cleanup_v2; s=DBSettings.from_env(); print(apply_schema_mvp(s)); print(apply_branch_schema_extension(s)); print(apply_schema_cleanup_v2(s))\" && tail -f /dev/null",
       ]
     healthcheck:
-      test: ["CMD-SHELL", "python -m mcp_lightrag.db_bootstrap --health-only > /tmp/kh-health.json || exit 1"]
+      test: ["CMD-SHELL", "python -m mcp_knowledgehelper.db_bootstrap --health-only > /tmp/kh-health.json || exit 1"]
       interval: 20s
       timeout: 10s
       retries: 10

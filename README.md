@@ -13,7 +13,7 @@ The MCP server exposes deterministic readers, lifecycle tools, branch tools, and
 
 ```powershell
 python -m pip install -r requirements.txt
-python -m mcp_lightrag.server
+python -m mcp_knowledgehelper.server
 ```
 
 Before first run, configure DB once:
@@ -22,14 +22,14 @@ Before first run, configure DB once:
 Copy-Item .env.example .env
 ```
 
-`mcp_lightrag` loads DB settings from environment variables and, if missing, from `.env` (current directory or repository root) and `~/.knowledgehelper.env`.
+`mcp_knowledgehelper` loads DB settings from environment variables and, if missing, from `.env` (current directory or repository root) and `~/.knowledgehelper.env`.
 
 Docker full stack:
 
 ```powershell
 docker compose up -d
-docker compose exec knowledgehelper python -m mcp_lightrag.db_bootstrap
-docker compose exec knowledgehelper python -m mcp_lightrag.server
+docker compose exec knowledgehelper python -m mcp_knowledgehelper.db_bootstrap
+docker compose exec knowledgehelper python -m mcp_knowledgehelper.server
 ```
 
 ## Operating Model
@@ -147,6 +147,6 @@ Example transport file:
 ## Checks
 
 ```powershell
-python -m compileall mcp_lightrag scripts tests
+python -m compileall mcp_knowledgehelper scripts tests
 python -m pytest tests/test_bootstrap_workspace.py tests/test_mcp_tool_refactor.py -q
 ```

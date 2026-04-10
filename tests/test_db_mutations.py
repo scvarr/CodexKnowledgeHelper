@@ -5,11 +5,11 @@ from pathlib import Path
 import shutil
 import unittest
 
-from mcp_lightrag.db.models import MutationOperation, StructuredMutationBundle
-from mcp_lightrag.db.repositories import DBSettings
-from mcp_lightrag.db.schema import apply_branch_schema_extension, apply_schema_mvp
-from mcp_lightrag.db.transactions import apply_structured_mutation_bundle, validate_structured_mutation_bundle
-from mcp_lightrag.services.projection_render_service import render_project_projection
+from mcp_knowledgehelper.db.models import MutationOperation, StructuredMutationBundle
+from mcp_knowledgehelper.db.repositories import DBSettings
+from mcp_knowledgehelper.db.schema import apply_branch_schema_extension, apply_schema_mvp
+from mcp_knowledgehelper.db.transactions import apply_structured_mutation_bundle, validate_structured_mutation_bundle
+from mcp_knowledgehelper.services.projection_render_service import render_project_projection
 
 
 class DBMutationsValidationUnitTests(unittest.TestCase):
@@ -103,7 +103,7 @@ class DBMutationsIntegrationTests(unittest.TestCase):
         branch_result = apply_structured_mutation_bundle(self.settings, branch_bundle)
         self.assertTrue(branch_result.applied)
         self.assertEqual(branch_result.projection_targets, [])
-        self.assertEqual(branch_result.lightrag_sync_targets, [])
+        self.assertEqual(branch_result.projection_sync_targets, [])
 
         invalid_merge = StructuredMutationBundle(
             project_id=self.project_id,

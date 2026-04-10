@@ -31,6 +31,6 @@ docker compose logs knowledgehelper --tail=100
 ## Bootstrap
 
 ```powershell
-docker compose exec knowledgehelper python -m mcp_lightrag.db_bootstrap
-docker compose exec knowledgehelper python -m mcp_lightrag.db_bootstrap --health-only
+docker compose exec knowledgehelper python -m mcp_knowledgehelper.db_bootstrap
+docker compose exec knowledgehelper python -m mcp_knowledgehelper.db_bootstrap --health-only
 ```

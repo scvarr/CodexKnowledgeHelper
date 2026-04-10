@@ -5,7 +5,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from parse_lightrag_bundle import maybe_split_files, normalize_bundle_text, parse_bundle, sanitize_relative_path
+from parse_kb_bundle import maybe_split_files, normalize_bundle_text, parse_bundle, sanitize_relative_path
 
 from ..db.repositories import DBRepository, DBSettings
 from ..db.transactions import apply_structured_mutation_bundle

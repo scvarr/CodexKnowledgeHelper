@@ -33,3 +33,17 @@ python scripts/bootstrap_workspace.py drop-project --project-id "proj-autonomous
 # Execute destructive deletion
 python scripts/bootstrap_workspace.py drop-project --project-id "proj-autonomous-core" --execute
 ```
+## Production Migration Safety (Two-Phase)
+
+1. Phase A - preflight:
+   - capture schema snapshot;
+   - record row counts for canonical tables (`projects`, `constraints`, `decisions`, `hypotheses`, `backlog_items`, `components`, `links`, `graph_entities`, `graph_relations`, `import_artifacts`, `source_audits`, `source_updates`);
+   - create backup and dry-run migration on a copy.
+2. Phase B - migration window:
+   - apply migration;
+   - deploy runtime;
+   - run post-migration bootstrap and lifecycle checks.
+3. Phase C - verify and rollback readiness:
+   - smoke MCP calls (`kb_project_status`, `kb_get_project_overview`, `kb_bootstrap_projection`, `kb_apply_update_bundle`);
+   - compare row counts/checksums with preflight baselines;
+   - keep rollback SQL and restore plan ready until verification is complete.

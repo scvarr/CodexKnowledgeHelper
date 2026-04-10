@@ -5,10 +5,10 @@ from pathlib import Path
 import shutil
 import unittest
 
-from mcp_lightrag.db.repositories import DBSettings
-from mcp_lightrag.db.schema import apply_branch_schema_extension, apply_schema_mvp
-from mcp_lightrag.services.mutation_apply_service import capture_project_bundle_text
-from mcp_lightrag.services.projection_render_service import (
+from mcp_knowledgehelper.db.repositories import DBSettings
+from mcp_knowledgehelper.db.schema import apply_branch_schema_extension, apply_schema_mvp
+from mcp_knowledgehelper.services.mutation_apply_service import capture_project_bundle_text
+from mcp_knowledgehelper.services.projection_render_service import (
     _finalize_text,
     detect_projection_drift,
     render_project_projection,

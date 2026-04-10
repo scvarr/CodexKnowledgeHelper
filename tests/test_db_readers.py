@@ -8,11 +8,11 @@ import unittest
 import psycopg
 from psycopg.types.json import Jsonb
 
-from mcp_lightrag.db.models import MutationOperation, StructuredMutationBundle
-from mcp_lightrag.db.repositories import DBSettings
-from mcp_lightrag.db.schema import apply_branch_schema_extension, apply_schema_mvp
-from mcp_lightrag.db.transactions import apply_structured_mutation_bundle
-from mcp_lightrag.mcp_tools.read_tools import (
+from mcp_knowledgehelper.db.models import MutationOperation, StructuredMutationBundle
+from mcp_knowledgehelper.db.repositories import DBSettings
+from mcp_knowledgehelper.db.schema import apply_branch_schema_extension, apply_schema_mvp
+from mcp_knowledgehelper.db.transactions import apply_structured_mutation_bundle
+from mcp_knowledgehelper.mcp_tools.read_tools import (
     kb_bootstrap_projection,
     kb_get_active_tasks,
     kb_get_branch_bootstrap,
@@ -32,7 +32,7 @@ from mcp_lightrag.mcp_tools.read_tools import (
     kb_list_work_branches,
     kb_project_status,
 )
-from mcp_lightrag.services.projection_render_service import render_project_projection
+from mcp_knowledgehelper.services.projection_render_service import render_project_projection
 
 
 @unittest.skipUnless(os.environ.get("KNOWLEDGEHELPER_DB_DSN"), "KNOWLEDGEHELPER_DB_DSN is required for DB reader tests")

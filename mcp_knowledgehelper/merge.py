@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 from typing import Any
 
-from parse_lightrag_bundle import maybe_split_files, parse_bundle, write_files
+from parse_kb_bundle import maybe_split_files, parse_bundle, write_files
 
 from .project import validate_project_id
 

@@ -5,8 +5,12 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from mcp_lightrag.db import DBConfigError, DBSettings, build_schema_bootstrap_sql, split_sql_statements
-from mcp_lightrag.db.schema import build_branch_schema_extension_sql, build_schema_mvp_sql
+from mcp_knowledgehelper.db import DBConfigError, DBSettings, build_schema_bootstrap_sql, split_sql_statements
+from mcp_knowledgehelper.db.schema import (
+    build_branch_schema_extension_sql,
+    build_schema_cleanup_v2_sql,
+    build_schema_mvp_sql,
+)
 
 
 class DBSettingsTests(unittest.TestCase):
@@ -32,7 +36,7 @@ class DBSettingsTests(unittest.TestCase):
             env_path = Path(tmpdir) / ".env"
             env_path.write_text("KNOWLEDGEHELPER_DB_DSN=postgresql://rag:rag@127.0.0.1:15432/project_memory\n", encoding="utf-8")
 
-            with patch("mcp_lightrag.db.repositories._candidate_env_paths", return_value=[env_path]):
+            with patch("mcp_knowledgehelper.db.repositories._candidate_env_paths", return_value=[env_path]):
                 settings = DBSettings.from_env()
 
         self.assertEqual(settings.dsn, "postgresql://rag:rag@127.0.0.1:15432/project_memory")
@@ -70,6 +74,7 @@ class DBSettingsTests(unittest.TestCase):
         self.assertIn('"project_memory"."decisions"', sql)
         self.assertIn('"project_memory"."import_artifacts"', sql)
         self.assertIn("0002_schema_mvp", sql)
+        self.assertNotIn("last_lightrag_sync_at", sql)
 
     def test_build_branch_schema_extension_sql_includes_branch_tables_and_migration(self) -> None:
         sql = build_branch_schema_extension_sql("project_memory")
@@ -82,6 +87,12 @@ class DBSettingsTests(unittest.TestCase):
         self.assertIn("project_memory_branch_notes_branch_fk", sql)
         self.assertIn("project_memory_branch_execution_state_branch_fk", sql)
         self.assertIn("0003_branch_schema_v1", sql)
+
+    def test_build_schema_cleanup_v2_sql_drops_legacy_column(self) -> None:
+        sql = build_schema_cleanup_v2_sql("project_memory")
+
+        self.assertIn("DROP COLUMN IF EXISTS last_lightrag_sync_at", sql)
+        self.assertIn("0004_drop_legacy_graph_sync", sql)
 
     def test_split_sql_statements_splits_multi_statement_script(self) -> None:
         statements = split_sql_statements(

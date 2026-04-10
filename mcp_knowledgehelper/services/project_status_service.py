@@ -51,7 +51,6 @@ def build_project_status_payload(repo_root: Path, project_id: str, base_ref: str
                 "file_path": str(row.get("file_path", "")),
                 "last_updated_at": _as_string(row.get("last_updated_at")),
                 "last_projection_at": _as_string(row.get("last_projection_at")),
-                "last_lightrag_sync_at": _as_string(row.get("last_lightrag_sync_at")),
             }
             for row in section_rows
         ],

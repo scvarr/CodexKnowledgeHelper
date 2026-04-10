@@ -363,12 +363,12 @@ def _drop_project_payload(
     delete_projection: bool,
 ) -> dict[str, Any]:
     try:
-        from mcp_lightrag.services.lifecycle_service import drop_project_payload
+        from mcp_knowledgehelper.services.lifecycle_service import drop_project_payload
     except ModuleNotFoundError:
         repo_root = str(Path(__file__).resolve().parents[1])
         if repo_root not in sys.path:
             sys.path.insert(0, repo_root)
-        from mcp_lightrag.services.lifecycle_service import drop_project_payload
+        from mcp_knowledgehelper.services.lifecycle_service import drop_project_payload
 
     return drop_project_payload(
         project_id=project_id,
@@ -455,7 +455,7 @@ def _load_bundle_text(*, bundle_file: Path | None, bundle_text: str | None) -> s
 
 def _ensure_repo_root_on_syspath() -> None:
     for candidate in Path(__file__).resolve().parents:
-        if (candidate / "mcp_lightrag").is_dir():
+        if (candidate / "mcp_knowledgehelper").is_dir():
             candidate_str = str(candidate)
             if candidate_str not in sys.path:
                 sys.path.insert(0, candidate_str)
@@ -464,12 +464,12 @@ def _ensure_repo_root_on_syspath() -> None:
 
 def _parse_legacy_bundle_for_validation(*, project_id: str, bundle_text: str) -> tuple[list[tuple[str, str]], list[str]]:
     try:
-        from parse_lightrag_bundle import maybe_split_files, normalize_bundle_text, parse_bundle
-        from mcp_lightrag.services.mutation_apply_service import validate_bundle_file_path
+        from parse_kb_bundle import maybe_split_files, normalize_bundle_text, parse_bundle
+        from mcp_knowledgehelper.services.mutation_apply_service import validate_bundle_file_path
     except ModuleNotFoundError:
         _ensure_repo_root_on_syspath()
-        from parse_lightrag_bundle import maybe_split_files, normalize_bundle_text, parse_bundle
-        from mcp_lightrag.services.mutation_apply_service import validate_bundle_file_path
+        from parse_kb_bundle import maybe_split_files, normalize_bundle_text, parse_bundle
+        from mcp_knowledgehelper.services.mutation_apply_service import validate_bundle_file_path
 
     normalized_bundle_text, parse_warnings = normalize_bundle_text(bundle_text)
     parsed = maybe_split_files(parse_bundle(normalized_bundle_text), split=True)
@@ -479,14 +479,14 @@ def _parse_legacy_bundle_for_validation(*, project_id: str, bundle_text: str) ->
 
 def _build_validation_payload(*, project_id: str, parsed_files: list[tuple[str, str]], bundle_text: str) -> tuple[Any, Any, Any]:
     try:
-        from mcp_lightrag.db.repositories import DBSettings
-        from mcp_lightrag.db.transactions import validate_structured_mutation_bundle
-        from mcp_lightrag.services.bundle_adapter import build_structured_bundle_from_parsed_files
+        from mcp_knowledgehelper.db.repositories import DBSettings
+        from mcp_knowledgehelper.db.transactions import validate_structured_mutation_bundle
+        from mcp_knowledgehelper.services.bundle_adapter import build_structured_bundle_from_parsed_files
     except ModuleNotFoundError:
         _ensure_repo_root_on_syspath()
-        from mcp_lightrag.db.repositories import DBSettings
-        from mcp_lightrag.db.transactions import validate_structured_mutation_bundle
-        from mcp_lightrag.services.bundle_adapter import build_structured_bundle_from_parsed_files
+        from mcp_knowledgehelper.db.repositories import DBSettings
+        from mcp_knowledgehelper.db.transactions import validate_structured_mutation_bundle
+        from mcp_knowledgehelper.services.bundle_adapter import build_structured_bundle_from_parsed_files
 
     adapter_result = build_structured_bundle_from_parsed_files(
         project_id=project_id,

@@ -13,7 +13,7 @@ from .projection_render_service import _load_projection_data, detect_projection_
 
 _SHADOW_MODES = {"off", "report_only", "fail_on_mismatch"}
 _CANONICAL_SECTIONS = ("00_project", "03_decisions", "04_hypotheses", "05_backlog", "06_components", "07_links")
-_LIGHTRAG_TRACKED_SECTIONS = {"graph_entities", "graph_relations"}
+_GRAPH_TRACKED_SECTIONS = {"graph_entities", "graph_relations"}
 _LABEL_LINE_RE = re.compile(r"^(?P<label>[^:\n]+):\s*(?P<value>.+?)\s*$")
 _RECORD_HEADING_RE = re.compile(r"^#{2,3}\s+(?P<title>.+?)\s*$")
 _LOGICAL_ID_RE = re.compile(r"^[A-Za-z0-9._-]+$")
@@ -68,15 +68,15 @@ def build_shadow_diagnostics_payload(repo_root: Path, project_id: str) -> dict[s
             "overall_status": "not_ready",
             "reader_parity": {"checked_sections": [], "matched_sections": [], "mismatched_sections": [], "mismatch_count": 0},
             "projection_drift": {"status": "missing_project", "issues": [f"project does not exist in DB: {safe_project_id}"], "mismatched_sections": []},
-            "lightrag_sync_state": {"stale_sections": [], "synced_sections": [], "status": "missing_project", "warnings": []},
+            "graph_runtime_state": {"backend": "postgres", "stale_sections": [], "synced_sections": [], "status": "missing_project", "warnings": []},
             "mismatched_sections": [],
             "warnings": [f"project does not exist in DB: {safe_project_id}"],
         }
 
     reader_parity = _build_reader_parity(repo_root, settings, safe_project_id)
     projection_drift = _build_projection_drift(repo_root, settings, safe_project_id)
-    lightrag_sync_state = _build_lightrag_sync_state(settings, safe_project_id)
-    warnings = _dedupe_warnings([*reader_parity["warnings"], *projection_drift["issues"], *lightrag_sync_state["warnings"]])
+    graph_runtime_state = _build_graph_runtime_state(settings, safe_project_id)
+    warnings = _dedupe_warnings([*reader_parity["warnings"], *projection_drift["issues"], *graph_runtime_state["warnings"]])
     mismatched_sections = sorted(
         {
             *[item["section_name"] for item in reader_parity["mismatched_sections"]],
@@ -87,7 +87,7 @@ def build_shadow_diagnostics_payload(repo_root: Path, project_id: str) -> dict[s
     overall_status = "ready"
     if projection_drift["status"] != "ok":
         overall_status = "not_ready"
-    elif reader_parity["mismatch_count"] or lightrag_sync_state["stale_sections"] or lightrag_sync_state.get("degraded_sections"):
+    elif reader_parity["mismatch_count"] or graph_runtime_state["stale_sections"] or graph_runtime_state.get("degraded_sections"):
         overall_status = "warning"
 
     return {
@@ -101,7 +101,7 @@ def build_shadow_diagnostics_payload(repo_root: Path, project_id: str) -> dict[s
             "mismatch_count": reader_parity["mismatch_count"],
         },
         "projection_drift": projection_drift,
-        "lightrag_sync_state": lightrag_sync_state,
+        "graph_runtime_state": graph_runtime_state,
         "mismatched_sections": mismatched_sections,
         "warnings": warnings,
     }
@@ -115,8 +115,8 @@ def build_project_readiness_payload(repo_root: Path, project_id: str) -> dict[st
         "overall_status": diagnostics["overall_status"],
         "reader_parity_ok": diagnostics["reader_parity"]["mismatch_count"] == 0,
         "projection_drift_status": diagnostics["projection_drift"]["status"],
-        "stale_lightrag_sections": diagnostics["lightrag_sync_state"]["stale_sections"],
-        "degraded_lightrag_sections": diagnostics["lightrag_sync_state"].get("degraded_sections", []),
+        "stale_graph_runtime_sections": diagnostics["graph_runtime_state"]["stale_sections"],
+        "degraded_graph_runtime_sections": diagnostics["graph_runtime_state"].get("degraded_sections", []),
         "mismatched_sections": diagnostics["mismatched_sections"],
         "warnings": diagnostics["warnings"],
     }
@@ -232,10 +232,11 @@ def _build_projection_drift(repo_root: Path, settings: DBSettings, project_id: s
     }
 
 
-def _build_lightrag_sync_state(settings: DBSettings, project_id: str) -> dict[str, Any]:
+def _build_graph_runtime_state(settings: DBSettings, project_id: str) -> dict[str, Any]:
     backend = os.environ.get("GRAPH_RUNTIME_BACKEND", "postgres").strip().lower() or "postgres"
     if backend == "postgres":
         return {
+            "backend": "postgres",
             "status": "not_applicable",
             "stale_sections": [],
             "degraded_sections": [],
@@ -250,19 +251,18 @@ def _build_lightrag_sync_state(settings: DBSettings, project_id: str) -> dict[st
     warnings: list[str] = []
     for row in rows:
         section_name = str(row.get("section_name") or "")
-        if section_name not in _LIGHTRAG_TRACKED_SECTIONS:
+        if section_name not in _GRAPH_TRACKED_SECTIONS:
             continue
         status = str(row.get("status") or "")
         row_warnings = [str(item) for item in (row.get("warnings_json") or [])]
         if status == "sync_degraded":
             degraded_sections.append(section_name)
-            warnings.extend(row_warnings or [f"{section_name}: LightRAG graph sync is degraded"])
+            warnings.extend(row_warnings or [f"{section_name}: graph runtime sync is degraded"])
             continue
         last_updated_at = row.get("last_updated_at")
-        last_lightrag_sync_at = row.get("last_lightrag_sync_at")
-        if last_lightrag_sync_at is None or (last_updated_at is not None and last_lightrag_sync_at < last_updated_at):
+        if last_updated_at is not None:
             stale_sections.append(section_name)
-            warnings.append(f"{section_name}: LightRAG sync is stale or missing")
+            warnings.append(f"{section_name}: graph runtime section requires refresh")
         else:
             synced_sections.append(section_name)
     status = "ok"
@@ -271,6 +271,7 @@ def _build_lightrag_sync_state(settings: DBSettings, project_id: str) -> dict[st
     elif stale_sections:
         status = "stale"
     return {
+        "backend": backend,
         "status": status,
         "stale_sections": stale_sections,
         "degraded_sections": degraded_sections,

@@ -19,7 +19,7 @@ class DeploymentStackTests(unittest.TestCase):
         self.assertIn("knowledgehelper:", compose)
         self.assertIn("KNOWLEDGEHELPER_DB_DSN", compose)
         self.assertIn('GRAPH_RUNTIME_BACKEND: "postgres"', compose)
-        self.assertIn('POSTGRES_DB: "${LIGHTRAG_POSTGRES_DB:-lightrag}"', compose)
+        self.assertIn('POSTGRES_DB: "${KNOWLEDGEHELPER_POSTGRES_DB:-project_memory}"', compose)
         self.assertIn('KNOWLEDGEHELPER_DB_DSN: "postgresql://rag:rag@postgres_rag:5432/project_memory"', compose)
 
 

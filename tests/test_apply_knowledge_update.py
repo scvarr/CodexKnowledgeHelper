@@ -8,9 +8,9 @@ import unittest
 import psycopg
 
 from apply_knowledge_update import apply_knowledge_update
-from mcp_lightrag.db.repositories import DBSettings
-from mcp_lightrag.db.schema import apply_branch_schema_extension, apply_schema_mvp
-from mcp_lightrag.services.mutation_apply_service import capture_project_bundle_text
+from mcp_knowledgehelper.db.repositories import DBSettings
+from mcp_knowledgehelper.db.schema import apply_branch_schema_extension, apply_schema_mvp
+from mcp_knowledgehelper.services.mutation_apply_service import capture_project_bundle_text
 
 
 @unittest.skipUnless(os.environ.get("KNOWLEDGEHELPER_DB_DSN"), "KNOWLEDGEHELPER_DB_DSN is required for knowledge update tests")

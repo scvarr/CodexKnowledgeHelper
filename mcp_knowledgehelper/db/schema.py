@@ -150,7 +150,6 @@ CREATE TABLE IF NOT EXISTS "{schema}"."project_sections_state" (
     warnings_json JSONB NOT NULL DEFAULT '[]'::jsonb,
     last_updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     last_projection_at TIMESTAMPTZ,
-    last_lightrag_sync_at TIMESTAMPTZ,
     PRIMARY KEY(project_id, section_name)
 );
 
@@ -381,6 +380,20 @@ ON CONFLICT (version) DO NOTHING;
 """
 
 
+def build_schema_cleanup_v2_sql(schema: str) -> str:
+    if not schema:
+        raise DBConfigError("schema must not be empty")
+
+    return f"""
+ALTER TABLE "{schema}"."project_sections_state"
+DROP COLUMN IF EXISTS last_lightrag_sync_at;
+
+INSERT INTO "{schema}"."schema_migrations"(version, description)
+VALUES ('0004_drop_legacy_graph_sync', 'Drop legacy graph-sync columns and contracts')
+ON CONFLICT (version) DO NOTHING;
+"""
+
+
 def apply_schema_mvp(settings: DBSettings) -> dict[str, Any]:
     sql = build_schema_mvp_sql(settings.schema)
     repository = DBRepository(settings)
@@ -399,16 +412,40 @@ def apply_branch_schema_extension(settings: DBSettings) -> dict[str, Any]:
         ("0003_branch_schema_v1",),
     )
     if existing is not None:
+        cleanup = apply_schema_cleanup_v2(settings)
         return {
             "status": "ok",
             "schema": settings.schema,
             "migration_version": "0003_branch_schema_v1",
+            "cleanup_migration": cleanup["migration_version"],
         }
     repository.execute_script(build_branch_schema_extension_sql(settings.schema))
+    cleanup = apply_schema_cleanup_v2(settings)
     return {
         "status": "ok",
         "schema": settings.schema,
         "migration_version": "0003_branch_schema_v1",
+        "cleanup_migration": cleanup["migration_version"],
+    }
+
+
+def apply_schema_cleanup_v2(settings: DBSettings) -> dict[str, Any]:
+    repository = DBRepository(settings)
+    existing = repository.fetch_one(
+        f'SELECT version FROM "{settings.schema}"."schema_migrations" WHERE version = %s',
+        ("0004_drop_legacy_graph_sync",),
+    )
+    if existing is not None:
+        return {
+            "status": "ok",
+            "schema": settings.schema,
+            "migration_version": "0004_drop_legacy_graph_sync",
+        }
+    repository.execute_script(build_schema_cleanup_v2_sql(settings.schema))
+    return {
+        "status": "ok",
+        "schema": settings.schema,
+        "migration_version": "0004_drop_legacy_graph_sync",
     }
 
 
@@ -434,6 +471,7 @@ def main() -> None:
 
     if args.branch_extension:
         result["branch_extension"] = apply_branch_schema_extension(settings)
+        result["cleanup_v2"] = apply_schema_cleanup_v2(settings)
 
     if args.health_after:
         repository = DBRepository(settings)

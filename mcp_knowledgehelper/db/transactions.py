@@ -166,11 +166,11 @@ def apply_structured_mutation_bundle(settings: DBSettings, bundle: StructuredMut
     affected_sections = _affected_sections_for_tables(affected_tables, artifact_sections)
     bootstrap_projection_targets = _bootstrap_projection_targets_from_operations(bundle.operations)
     projection_targets = _projection_targets_for_sections(affected_sections, bootstrap_projection_targets)
-    lightrag_sync_targets = list(projection_targets)
+    projection_sync_targets = list(projection_targets)
     if bundle.target_scope == "branch":
         affected_sections = []
         projection_targets = []
-        lightrag_sync_targets = []
+        projection_sync_targets = []
 
     return MutationApplyResult(
         project_id=project_id,
@@ -179,7 +179,7 @@ def apply_structured_mutation_bundle(settings: DBSettings, bundle: StructuredMut
         affected_tables=affected_tables,
         affected_sections=affected_sections,
         projection_targets=projection_targets,
-        lightrag_sync_targets=lightrag_sync_targets,
+        projection_sync_targets=projection_sync_targets,
         created_counts=dict(created_counts),
         updated_counts=dict(updated_counts),
         warnings=warnings,

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import unittest
 
-from mcp_lightrag.services.mutation_apply_service import _parse_legacy_bundle
+from mcp_knowledgehelper.services.mutation_apply_service import _parse_legacy_bundle
 
 
 class BundleBomTests(unittest.TestCase):

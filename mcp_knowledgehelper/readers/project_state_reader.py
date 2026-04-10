@@ -33,7 +33,6 @@ def list_project_section_states(settings: DBSettings, project_id: str) -> list[d
             s.warnings_json,
             s.last_updated_at,
             s.last_projection_at,
-            s.last_lightrag_sync_at,
             COALESCE(p.file_path, '') AS file_path
         FROM "{settings.schema}"."project_sections_state" s
         LEFT JOIN LATERAL (

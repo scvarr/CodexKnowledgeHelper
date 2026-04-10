@@ -3,8 +3,8 @@ from __future__ import annotations
 import unittest
 from pathlib import Path
 
-import mcp_lightrag.project as project_module
-from mcp_lightrag.project import (
+import mcp_knowledgehelper.project as project_module
+from mcp_knowledgehelper.project import (
     build_bootstrap_projection,
     ProjectIngestError,
     build_document_text,

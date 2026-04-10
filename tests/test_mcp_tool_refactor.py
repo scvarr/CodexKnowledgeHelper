@@ -4,9 +4,9 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
-from mcp_lightrag.mcp_tools.capture_tools import kb_apply_update_bundle as tool_kb_apply_update_bundle, kb_capture_project_bundle
-from mcp_lightrag.mcp_tools.read_tools import kb_bootstrap_projection, kb_get_project_state, kb_project_status
-from mcp_lightrag.server import (
+from mcp_knowledgehelper.mcp_tools.capture_tools import kb_apply_update_bundle as tool_kb_apply_update_bundle, kb_capture_project_bundle
+from mcp_knowledgehelper.mcp_tools.read_tools import kb_bootstrap_projection, kb_get_project_state, kb_project_status
+from mcp_knowledgehelper.server import (
     kb_apply_update_bundle,
     kb_capture_project_bundle as server_kb_capture_project_bundle,
     kb_create_branch,
@@ -37,8 +37,8 @@ from mcp_lightrag.server import (
     kb_set_branch_status,
     kb_validate_projection,
 )
-from mcp_lightrag.services.mutation_apply_service import KnowledgeCaptureResult, KnowledgeUpdateResult
-from mcp_lightrag.services.deterministic_read_service import ChangedFilesResponse, ProjectStatusResponse
+from mcp_knowledgehelper.services.mutation_apply_service import KnowledgeCaptureResult, KnowledgeUpdateResult
+from mcp_knowledgehelper.services.deterministic_read_service import ChangedFilesResponse, ProjectStatusResponse
 
 
 class MCPToolRefactorTests(unittest.TestCase):
@@ -74,13 +74,6 @@ class MCPToolRefactorTests(unittest.TestCase):
         self.assertTrue(callable(kb_get_branch_tasks))
         self.assertTrue(callable(kb_get_branch_bootstrap))
         self.assertTrue(callable(kb_create_merge_draft))
-        import mcp_lightrag.server as server_module
-
-        self.assertFalse(hasattr(server_module, "lightrag_health"))
-        self.assertFalse(hasattr(server_module, "lightrag_ingest_project"))
-        self.assertFalse(hasattr(server_module, "lightrag_sync_changed_project"))
-        self.assertFalse(hasattr(server_module, "lightrag_pipeline_status"))
-        self.assertFalse(hasattr(server_module, "lightrag_track_status"))
 
     def test_capture_tool_keeps_payload_shape(self) -> None:
         fake_result = KnowledgeCaptureResult(
@@ -91,8 +84,8 @@ class MCPToolRefactorTests(unittest.TestCase):
             warnings=["legacy"],
             mutation_result={"applied": True},
         )
-        with patch("mcp_lightrag.mcp_tools.capture_tools.get_repo_root", return_value=Path("E:/KnowledgeHelper")):
-            with patch("mcp_lightrag.mcp_tools.capture_tools.capture_project_bundle_text", return_value=fake_result):
+        with patch("mcp_knowledgehelper.mcp_tools.capture_tools.get_repo_root", return_value=Path("E:/KnowledgeHelper")):
+            with patch("mcp_knowledgehelper.mcp_tools.capture_tools.capture_project_bundle_text", return_value=fake_result):
                 payload = kb_capture_project_bundle("proj-test", "# FILE: 00_project.md\n# Project\n")
 
         self.assertEqual(
@@ -128,8 +121,8 @@ class MCPToolRefactorTests(unittest.TestCase):
             warnings=[],
             mutation_result={"applied": True},
         )
-        with patch("mcp_lightrag.mcp_tools.capture_tools.get_repo_root", return_value=Path("E:/KnowledgeHelper")):
-            with patch("mcp_lightrag.mcp_tools.capture_tools.apply_knowledge_update_text", return_value=fake_result):
+        with patch("mcp_knowledgehelper.mcp_tools.capture_tools.get_repo_root", return_value=Path("E:/KnowledgeHelper")):
+            with patch("mcp_knowledgehelper.mcp_tools.capture_tools.apply_knowledge_update_text", return_value=fake_result):
                 payload = tool_kb_apply_update_bundle("proj-test", "# FILE: 05_backlog.md\n# Backlog\n")
 
         self.assertTrue(payload["mutation_applied"])
@@ -147,29 +140,27 @@ class MCPToolRefactorTests(unittest.TestCase):
             sections=[],
             changed=ChangedFilesResponse(existing_file_sources=["proj-test/00_project.md"]),
         )
-        with patch("mcp_lightrag.mcp_tools.read_tools.get_repo_root", return_value=Path("E:/KnowledgeHelper")):
-            with patch("mcp_lightrag.mcp_tools.read_tools.build_project_status_payload", return_value=fake_status) as mocked:
+        with patch("mcp_knowledgehelper.mcp_tools.read_tools.get_repo_root", return_value=Path("E:/KnowledgeHelper")):
+            with patch("mcp_knowledgehelper.mcp_tools.read_tools.build_project_status_payload", return_value=fake_status) as mocked:
                 result = kb_project_status("proj-test", base_ref="HEAD~1")
 
         self.assertIs(result, fake_status)
         mocked.assert_called_once_with(Path("E:/KnowledgeHelper"), "proj-test", "HEAD~1")
 
     def test_bootstrap_and_reader_tools_route_to_deterministic_service(self) -> None:
-        with patch("mcp_lightrag.mcp_tools.read_tools.build_bootstrap_projection_payload", return_value={"project_id": "proj-test"}) as bootstrap_mock:
+        with patch("mcp_knowledgehelper.mcp_tools.read_tools.build_bootstrap_projection_payload", return_value={"project_id": "proj-test"}) as bootstrap_mock:
             projection = kb_bootstrap_projection("proj-test")
         self.assertEqual(projection["project_id"], "proj-test")
         bootstrap_mock.assert_called_once_with("proj-test")
 
-        with patch("mcp_lightrag.mcp_tools.read_tools.get_project_state_payload", return_value={"project_id": "proj-test", "exists": True}) as state_mock:
+        with patch("mcp_knowledgehelper.mcp_tools.read_tools.get_project_state_payload", return_value={"project_id": "proj-test", "exists": True}) as state_mock:
             state = kb_get_project_state("proj-test")
         self.assertEqual(state["project_id"], "proj-test")
         state_mock.assert_called_once_with("proj-test")
 
-    def test_server_surface_does_not_expose_lightrag_api_tools(self) -> None:
-        import mcp_lightrag.server as server_module
+    def test_server_surface_exposes_kb_tooling(self) -> None:
+        import mcp_knowledgehelper.server as server_module
 
-        self.assertFalse(hasattr(server_module, "lightrag_health"))
-        self.assertFalse(hasattr(server_module, "lightrag_ingest_project"))
-        self.assertFalse(hasattr(server_module, "lightrag_sync_changed_project"))
-        self.assertFalse(hasattr(server_module, "lightrag_pipeline_status"))
-        self.assertFalse(hasattr(server_module, "lightrag_track_status"))
+        self.assertTrue(hasattr(server_module, "kb_project_status"))
+        self.assertTrue(hasattr(server_module, "kb_bootstrap_projection"))
+        self.assertTrue(hasattr(server_module, "kb_apply_update_bundle"))

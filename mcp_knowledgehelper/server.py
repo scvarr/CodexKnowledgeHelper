@@ -86,7 +86,7 @@ def kb_project_status(project_id: str, base_ref: str = "HEAD"):
 
 
 def build_project_status_payload(repo_root, project_id: str, base_ref: str = "HEAD"):
-    import mcp_lightrag.services.project_status_service as _project_status_service
+    import mcp_knowledgehelper.services.project_status_service as _project_status_service
 
     _project_status_service.collect_changed_project_documents = collect_changed_project_documents
     _project_status_service.ProjectGitError = ProjectGitError

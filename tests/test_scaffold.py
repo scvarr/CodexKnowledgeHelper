@@ -4,7 +4,7 @@ import shutil
 import unittest
 from pathlib import Path
 
-from mcp_lightrag.scaffold import ScaffoldError, apply_scaffold_copy, plan_scaffold_copy
+from mcp_knowledgehelper.scaffold import ScaffoldError, apply_scaffold_copy, plan_scaffold_copy
 
 
 class ScaffoldTests(unittest.TestCase):

@@ -5,7 +5,7 @@ from pathlib import Path
 import shutil
 import unittest
 
-from mcp_lightrag.merge import create_merge_draft
+from mcp_knowledgehelper.merge import create_merge_draft
 
 
 class MergeDraftTests(unittest.TestCase):
@@ -23,7 +23,7 @@ class MergeDraftTests(unittest.TestCase):
             {
                 "name": "dialog-a",
                 "kind": "dialog",
-                "text": "Сырой диалог про архитектуру.",
+                "text": "РЎС‹СЂРѕР№ РґРёР°Р»РѕРі РїСЂРѕ Р°СЂС…РёС‚РµРєС‚СѓСЂСѓ.",
             },
             {
                 "name": "bundle-b",

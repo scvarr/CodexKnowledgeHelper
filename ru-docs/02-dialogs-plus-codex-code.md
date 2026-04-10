@@ -1,25 +1,25 @@
-# Диалоги Плюс Существующий Код
+# Р”РёР°Р»РѕРіРё РџР»СЋСЃ РЎСѓС‰РµСЃС‚РІСѓСЋС‰РёР№ РљРѕРґ
 
 > English version: [docs/02-dialogs-plus-codex-code.md](../docs/02-dialogs-plus-codex-code.md)
 
-Используй этот runbook, когда контекст проекта распределен между LLM-диалогами и существующей кодовой базой.
+РСЃРїРѕР»СЊР·СѓР№ СЌС‚РѕС‚ runbook, РєРѕРіРґР° РєРѕРЅС‚РµРєСЃС‚ РїСЂРѕРµРєС‚Р° СЂР°СЃРїСЂРµРґРµР»РµРЅ РјРµР¶РґСѓ LLM-РґРёР°Р»РѕРіР°РјРё Рё СЃСѓС‰РµСЃС‚РІСѓСЋС‰РµР№ РєРѕРґРѕРІРѕР№ Р±Р°Р·РѕР№.
 
-## Цель
+## Р¦РµР»СЊ
 
-Собрать единую DB-authoritative project memory, где факты из кода приоритетнее, а диалоги дают rationale.
+РЎРѕР±СЂР°С‚СЊ РµРґРёРЅСѓСЋ DB-authoritative project memory, РіРґРµ С„Р°РєС‚С‹ РёР· РєРѕРґР° РїСЂРёРѕСЂРёС‚РµС‚РЅРµРµ, Р° РґРёР°Р»РѕРіРё РґР°СЋС‚ rationale.
 
-## Шаги
+## РЁР°РіРё
 
-1. Извлеки актуальные факты из кода, тестов и docs.
-2. Добавь релевантные диалоги как supporting source.
-3. Собери полный `# FILE:` bundle.
-4. Примени capture:
+1. РР·РІР»РµРєРё Р°РєС‚СѓР°Р»СЊРЅС‹Рµ С„Р°РєС‚С‹ РёР· РєРѕРґР°, С‚РµСЃС‚РѕРІ Рё docs.
+2. Р”РѕР±Р°РІСЊ СЂРµР»РµРІР°РЅС‚РЅС‹Рµ РґРёР°Р»РѕРіРё РєР°Рє supporting source.
+3. РЎРѕР±РµСЂРё РїРѕР»РЅС‹Р№ `# FILE:` bundle.
+4. РџСЂРёРјРµРЅРё capture:
 
 ```text
 kb_capture_project_bundle(project_id="proj-existing", bundle_text="<full # FILE bundle>")
 ```
 
-5. Проверь deterministic readers:
+5. РџСЂРѕРІРµСЂСЊ deterministic readers:
 
 ```text
 kb_project_status(project_id="proj-existing")
@@ -29,13 +29,42 @@ kb_get_components(project_id="proj-existing")
 kb_get_graph_projection(project_id="proj-existing")
 ```
 
-6. При необходимости запусти readiness diagnostics:
+6. РџСЂРё РЅРµРѕР±С…РѕРґРёРјРѕСЃС‚Рё Р·Р°РїСѓСЃС‚Рё readiness diagnostics:
 
 ```text
 kb_project_readiness(project_id="proj-existing")
 kb_shadow_diagnostics(project_id="proj-existing")
 ```
 
-## Правило
+## РџСЂР°РІРёР»Рѕ
 
-Из внешних репозиториев нельзя напрямую редактировать `knowledge_base`.
+РР· РІРЅРµС€РЅРёС… СЂРµРїРѕР·РёС‚РѕСЂРёРµРІ РЅРµР»СЊР·СЏ РЅР°РїСЂСЏРјСѓСЋ СЂРµРґР°РєС‚РёСЂРѕРІР°С‚СЊ `knowledge_base`.
+## ChatGPT Prompt
+
+```text
+Собери canonical KnowledgeHelper bundle из диалога и фактов из кода.
+
+Правила приоритета:
+1) Факты из кода приоритетнее утверждений из диалога.
+2) Неподтверждённые утверждения помечай как `unknown`.
+
+Требования к формату:
+1) Верни ТОЛЬКО markdown с блоками `# FILE:`.
+2) Обязательно включи файлы:
+   - # FILE: 00_project.md
+   - # FILE: 03_decisions.md
+   - # FILE: 04_hypotheses.md
+   - # FILE: 05_backlog.md
+   - # FILE: 06_components.md
+   - # FILE: 07_links.md
+   - # FILE: 08_source_map.md
+   - # FILE: 09_bootstrap_projection/manifest.md
+3) Не выдумывай факты.
+4) Используй стабильные id (`dec-001`, `task-001`, `cmp-001`).
+5) В `08_source_map.md` явно разделяй источники: code/dialog.
+
+Вход:
+- project_id: <PROJECT_ID>
+- диалог: <PASTE CHAT HERE>
+- факты из кода: <PASTE FACTS HERE>
+```

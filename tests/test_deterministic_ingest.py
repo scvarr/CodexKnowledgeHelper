@@ -4,7 +4,7 @@ from pathlib import Path
 import shutil
 import unittest
 
-from mcp_lightrag.deterministic import (
+from mcp_knowledgehelper.deterministic import (
     build_graph_projection,
     build_retrieval_projection,
     canonicalize_projection_file_source,

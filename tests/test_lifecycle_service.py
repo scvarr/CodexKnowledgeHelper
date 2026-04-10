@@ -7,9 +7,9 @@ import unittest
 
 import psycopg
 
-from mcp_lightrag.db.repositories import DBSettings
-from mcp_lightrag.db.schema import apply_branch_schema_extension, apply_schema_mvp
-from mcp_lightrag.services.lifecycle_service import (
+from mcp_knowledgehelper.db.repositories import DBSettings
+from mcp_knowledgehelper.db.schema import apply_branch_schema_extension, apply_schema_mvp
+from mcp_knowledgehelper.services.lifecycle_service import (
     create_branch_payload,
     create_project_payload,
     drop_project_payload,
@@ -37,7 +37,7 @@ class LifecycleServiceTests(unittest.TestCase):
         apply_branch_schema_extension(self.settings)
         self.project_id = "proj-lifecycle"
         self.root = self.make_root("lifecycle_service")
-        import mcp_lightrag.services.lifecycle_service as lifecycle_module
+        import mcp_knowledgehelper.services.lifecycle_service as lifecycle_module
 
         self.original_repo_root = lifecycle_module.get_repo_root
         lifecycle_module.get_repo_root = lambda: self.root

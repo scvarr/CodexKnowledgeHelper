@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from mcp_lightrag.services import shadow_mode_service as sms
+from mcp_knowledgehelper.services import shadow_mode_service as sms
 
 
 class ShadowModeLegacyParserTests(unittest.TestCase):

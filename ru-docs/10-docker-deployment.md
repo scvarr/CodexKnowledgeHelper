@@ -1,14 +1,14 @@
-# Полный Docker Deployment
+# РџРѕР»РЅС‹Р№ Docker Deployment
 
 > English version: [docs/10-docker-deployment.md](../docs/10-docker-deployment.md)
 
-Корневой `docker-compose.yml` поднимает переносимый full stack:
+РљРѕСЂРЅРµРІРѕР№ `docker-compose.yml` РїРѕРґРЅРёРјР°РµС‚ РїРµСЂРµРЅРѕСЃРёРјС‹Р№ full stack:
 
 - PostgreSQL
 - bootstrap SQL runner
 - KnowledgeHelper runtime container
 
-## Старт
+## РЎС‚Р°СЂС‚
 
 ```powershell
 docker compose up -d --build
@@ -31,6 +31,6 @@ docker compose logs knowledgehelper --tail=100
 ## Bootstrap
 
 ```powershell
-docker compose exec knowledgehelper python -m mcp_lightrag.db_bootstrap
-docker compose exec knowledgehelper python -m mcp_lightrag.db_bootstrap --health-only
+docker compose exec knowledgehelper python -m mcp_knowledgehelper.db_bootstrap
+docker compose exec knowledgehelper python -m mcp_knowledgehelper.db_bootstrap --health-only
 ```

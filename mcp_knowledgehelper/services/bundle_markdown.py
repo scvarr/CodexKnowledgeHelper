@@ -4,20 +4,20 @@ import hashlib
 from pathlib import Path
 import re
 
-from parse_lightrag_bundle import split_sections
+from parse_kb_bundle import split_sections
 
 
 _STATUS_RE = re.compile(
-    r"^\s*(?:[-*]\s*)?(?:status|статус)\s*:\s*`?(?P<value>[\w-]+)`?\s*$",
+    r"^\s*(?:[-*]\s*)?(?:status|СЃС‚Р°С‚СѓСЃ)\s*:\s*`?(?P<value>[\w-]+)`?\s*$",
     flags=re.IGNORECASE | re.MULTILINE,
 )
 _PRIORITY_RE = re.compile(
-    r"^\s*(?:[-*]\s*)?(?:priority|приоритет)\s*:\s*`?(?P<value>[\w-]+)`?\s*$",
+    r"^\s*(?:[-*]\s*)?(?:priority|РїСЂРёРѕСЂРёС‚РµС‚)\s*:\s*`?(?P<value>[\w-]+)`?\s*$",
     flags=re.IGNORECASE | re.MULTILINE,
 )
 _HEADING_RE = re.compile(r"^#{1,6}\s+(.+?)\s*$", flags=re.MULTILINE)
 _SECOND_LEVEL_RE = re.compile(r"^##\s+(.+?)\s*$", flags=re.MULTILINE)
-_CONSTRAINT_RE = re.compile(r"(constraint|restriction|limit|огранич)", flags=re.IGNORECASE)
+_CONSTRAINT_RE = re.compile(r"(constraint|restriction|limit|РѕРіСЂР°РЅРёС‡)", flags=re.IGNORECASE)
 
 _SECTION_FAMILY_PREFIXES = (
     "00_project",

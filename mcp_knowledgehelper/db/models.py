@@ -36,7 +36,6 @@ class SectionStateRecord:
     actual_hash: str = ""
     last_updated_at: str = ""
     last_projection_at: str = ""
-    last_lightrag_sync_at: str = ""
 
 
 @dataclass(frozen=True)
@@ -82,7 +81,7 @@ class MutationApplyResult:
     affected_tables: list[str] = field(default_factory=list)
     affected_sections: list[str] = field(default_factory=list)
     projection_targets: list[str] = field(default_factory=list)
-    lightrag_sync_targets: list[str] = field(default_factory=list)
+    projection_sync_targets: list[str] = field(default_factory=list)
     created_counts: dict[str, int] = field(default_factory=dict)
     updated_counts: dict[str, int] = field(default_factory=dict)
     warnings: list[str] = field(default_factory=list)

@@ -28,6 +28,32 @@ kb_get_decisions(project_id="proj-my-idea")
 kb_get_next_steps(project_id="proj-my-idea")
 ```
 
+## ChatGPT Prompt
+
+Use this prompt to convert dialog history into a strict `# FILE:` bundle:
+
+```text
+You are preparing a KnowledgeHelper canonical update bundle from chat history.
+
+Output format rules (strict):
+1) Return ONLY markdown with `# FILE:` blocks.
+2) Use exactly these files (include all):
+   - # FILE: 00_project.md
+   - # FILE: 03_decisions.md
+   - # FILE: 04_hypotheses.md
+   - # FILE: 05_backlog.md
+   - # FILE: 06_components.md
+   - # FILE: 07_links.md
+   - # FILE: 08_source_map.md
+   - # FILE: 09_bootstrap_projection/manifest.md
+3) Do not invent facts. If a value is unknown, write `unknown`.
+4) Keep IDs stable and machine-friendly (`dec-001`, `task-001`, `cmp-001`, etc.).
+5) Prefer concise, structured records over prose.
+
+Input:
+- project_id: <PROJECT_ID>
+- dialog transcript: <PASTE CHAT HERE>
+```
 ## Notes
 
 - Canonical truth is stored in PostgreSQL.

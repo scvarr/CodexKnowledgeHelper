@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-import mcp_lightrag
+import mcp_knowledgehelper
 
 from .registry import mcp
 from ..merge import create_merge_draft
@@ -39,7 +39,7 @@ from ..db.repositories import DBSettings
 
 def _feature_flags() -> dict[str, bool]:
     from ..services.bundle_adapter import _BOOTSTRAP_ALLOWED_FILES, _BOOTSTRAP_SECTION_FAMILY
-    from parse_lightrag_bundle import normalize_bundle_text
+    from parse_kb_bundle import normalize_bundle_text
 
     return {
         "bootstrap_09_supported": _BOOTSTRAP_SECTION_FAMILY == "09_bootstrap_projection" and len(_BOOTSTRAP_ALLOWED_FILES) == 6,
@@ -78,7 +78,7 @@ def kb_runtime_fingerprint() -> dict[str, Any]:
         "pid": os.getpid(),
         "python_executable": sys.executable,
         "python_version": sys.version.splitlines()[0],
-        "module_file": str(Path(mcp_lightrag.__file__).resolve()),
+        "module_file": str(Path(mcp_knowledgehelper.__file__).resolve()),
         "repo_root": str(repo_root),
         "cwd": str(Path.cwd()),
         "git_head": _git_head(repo_root),

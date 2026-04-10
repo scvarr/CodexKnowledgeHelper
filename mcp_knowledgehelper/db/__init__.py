@@ -23,8 +23,10 @@ from .repositories import (
 )
 from .schema import (
     apply_branch_schema_extension,
+    apply_schema_cleanup_v2,
     apply_schema_mvp,
     build_branch_schema_extension_sql,
+    build_schema_cleanup_v2_sql,
     build_schema_mvp_sql,
 )
 from .transactions import apply_structured_mutation_bundle, validate_structured_mutation_bundle

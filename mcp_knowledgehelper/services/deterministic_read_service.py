@@ -416,7 +416,6 @@ class ProjectSectionStatusResponse(BaseModel):
     file_path: str = ""
     last_updated_at: str = ""
     last_projection_at: str = ""
-    last_lightrag_sync_at: str = ""
 
 
 class ProjectStatusResponse(BaseModel):
@@ -464,5 +463,4 @@ def _section_state_to_payload(item: SectionStateRecord) -> dict[str, Any]:
         "actual_hash": item.actual_hash,
         "last_updated_at": item.last_updated_at,
         "last_projection_at": item.last_projection_at,
-        "last_lightrag_sync_at": item.last_lightrag_sync_at,
     }

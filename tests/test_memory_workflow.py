@@ -7,9 +7,9 @@ import unittest
 
 import psycopg
 
-from mcp_lightrag.db.repositories import DBSettings
-from mcp_lightrag.db.schema import apply_branch_schema_extension, apply_schema_mvp
-from mcp_lightrag.mcp_tools.read_tools import (
+from mcp_knowledgehelper.db.repositories import DBSettings
+from mcp_knowledgehelper.db.schema import apply_branch_schema_extension, apply_schema_mvp
+from mcp_knowledgehelper.mcp_tools.read_tools import (
     kb_get_active_tasks,
     kb_get_components,
     kb_get_decisions,
@@ -18,8 +18,8 @@ from mcp_lightrag.mcp_tools.read_tools import (
     kb_get_next_steps,
     kb_get_project_overview,
 )
-from mcp_lightrag.services.mutation_apply_service import apply_knowledge_update_text, capture_project_bundle_text
-from mcp_lightrag.project import ProjectIngestError
+from mcp_knowledgehelper.services.mutation_apply_service import apply_knowledge_update_text, capture_project_bundle_text
+from mcp_knowledgehelper.project import ProjectIngestError
 
 
 @unittest.skipUnless(os.environ.get("KNOWLEDGEHELPER_DB_DSN"), "KNOWLEDGEHELPER_DB_DSN is required for memory workflow tests")

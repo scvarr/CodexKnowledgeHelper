@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import unittest
 
-from mcp_lightrag.services.bundle_adapter import build_structured_bundle_from_parsed_files
+from mcp_knowledgehelper.services.bundle_adapter import build_structured_bundle_from_parsed_files
 
 
 class BundleAdapterTests(unittest.TestCase):

@@ -7,12 +7,12 @@ import unittest
 
 import psycopg
 
-from mcp_lightrag.db.models import MutationOperation, StructuredMutationBundle
-from mcp_lightrag.db.repositories import DBSettings
-from mcp_lightrag.db.schema import apply_branch_schema_extension, apply_schema_mvp
-from mcp_lightrag.db.transactions import apply_structured_mutation_bundle
-from mcp_lightrag.mcp_tools.read_tools import kb_project_readiness, kb_shadow_diagnostics
-from mcp_lightrag.services.projection_render_service import render_project_projection
+from mcp_knowledgehelper.db.models import MutationOperation, StructuredMutationBundle
+from mcp_knowledgehelper.db.repositories import DBSettings
+from mcp_knowledgehelper.db.schema import apply_branch_schema_extension, apply_schema_mvp
+from mcp_knowledgehelper.db.transactions import apply_structured_mutation_bundle
+from mcp_knowledgehelper.mcp_tools.read_tools import kb_project_readiness, kb_shadow_diagnostics
+from mcp_knowledgehelper.services.projection_render_service import render_project_projection
 
 
 @unittest.skipUnless(os.environ.get("KNOWLEDGEHELPER_DB_DSN"), "KNOWLEDGEHELPER_DB_DSN is required for shadow mode tests")
@@ -94,9 +94,9 @@ class ShadowModeTests(unittest.TestCase):
 
         self.assertEqual(diagnostics["projection_drift"]["status"], "ok")
         self.assertEqual(diagnostics["reader_parity"]["mismatch_count"], 0)
-        self.assertEqual(diagnostics["lightrag_sync_state"]["status"], "not_applicable")
-        self.assertEqual(diagnostics["lightrag_sync_state"]["stale_sections"], [])
-        self.assertEqual(readiness["stale_lightrag_sections"], [])
+        self.assertEqual(diagnostics["graph_runtime_state"]["status"], "not_applicable")
+        self.assertEqual(diagnostics["graph_runtime_state"]["stale_sections"], [])
+        self.assertEqual(readiness["stale_graph_runtime_sections"], [])
 
     def test_shadow_diagnostics_self_heals_projection_drift(self) -> None:
         backlog = self.root / "knowledge_base" / self.project_id / "05_backlog.md"
@@ -107,22 +107,22 @@ class ShadowModeTests(unittest.TestCase):
         self.assertEqual(diagnostics["projection_drift"]["status"], "ok")
         self.assertNotIn("05_backlog", diagnostics["projection_drift"]["mismatched_sections"])
 
-    def test_shadow_diagnostics_warns_when_lightrag_sync_is_stale(self) -> None:
+    def test_shadow_diagnostics_warns_when_graph_runtime_sync_is_stale(self) -> None:
         diagnostics = kb_shadow_diagnostics(self.project_id)
 
-        self.assertEqual(diagnostics["lightrag_sync_state"]["status"], "not_applicable")
-        self.assertEqual(diagnostics["lightrag_sync_state"]["stale_sections"], [])
+        self.assertEqual(diagnostics["graph_runtime_state"]["status"], "not_applicable")
+        self.assertEqual(diagnostics["graph_runtime_state"]["stale_sections"], [])
         self.assertIn(diagnostics["overall_status"], {"ready", "warning", "not_ready"})
 
     def test_shadow_diagnostics_reports_degraded_graph_sync_explicitly(self) -> None:
         diagnostics = kb_shadow_diagnostics(self.project_id)
         readiness = kb_project_readiness(self.project_id)
 
-        self.assertEqual(diagnostics["lightrag_sync_state"]["status"], "not_applicable")
-        self.assertEqual(diagnostics["lightrag_sync_state"]["degraded_sections"], [])
-        self.assertFalse(diagnostics["lightrag_sync_state"]["stale_sections"])
-        self.assertIn("degraded_lightrag_sections", readiness)
-        self.assertEqual(readiness["degraded_lightrag_sections"], [])
+        self.assertEqual(diagnostics["graph_runtime_state"]["status"], "not_applicable")
+        self.assertEqual(diagnostics["graph_runtime_state"]["degraded_sections"], [])
+        self.assertFalse(diagnostics["graph_runtime_state"]["stale_sections"])
+        self.assertIn("degraded_graph_runtime_sections", readiness)
+        self.assertEqual(readiness["degraded_graph_runtime_sections"], [])
 
 
 if __name__ == "__main__":

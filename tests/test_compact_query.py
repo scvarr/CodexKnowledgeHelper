@@ -27,23 +27,14 @@ if "mcp.server.fastmcp" not in sys.modules:
     sys.modules["mcp.server"] = server_package
     sys.modules["mcp.server.fastmcp"] = fastmcp_module
 
-import mcp_lightrag.server as server_module
+import mcp_knowledgehelper.server as server_module
 
 
 class GraphOnlyToolSurfaceTests(unittest.TestCase):
-    def test_query_tools_are_removed_from_server_surface(self) -> None:
-        self.assertFalse(hasattr(server_module, "lightrag_query"))
-        self.assertFalse(hasattr(server_module, "lightrag_query_context"))
-        self.assertFalse(hasattr(server_module, "lightrag_query_compact"))
-
     def test_operational_tools_remain_available(self) -> None:
         self.assertTrue(callable(server_module.kb_project_status))
         self.assertTrue(callable(server_module.kb_get_project_state))
-        self.assertFalse(hasattr(server_module, "lightrag_health"))
-        self.assertFalse(hasattr(server_module, "lightrag_ingest_project"))
-        self.assertFalse(hasattr(server_module, "lightrag_sync_changed_project"))
-        self.assertFalse(hasattr(server_module, "lightrag_pipeline_status"))
-        self.assertFalse(hasattr(server_module, "lightrag_track_status"))
+        self.assertTrue(callable(server_module.kb_get_graph_projection))
 
 
 if __name__ == "__main__":
