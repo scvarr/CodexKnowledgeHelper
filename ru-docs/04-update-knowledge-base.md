@@ -2,7 +2,7 @@
 
 > English version: [docs/04-update-knowledge-base.md](../docs/04-update-knowledge-base.md)
 
-Используй этот runbook после meaningful step, чтобы обновлять только измененные canonical sections.
+Используй этот runbook после meaningful step, чтобы обновлять только изменённые canonical sections.
 
 ## Основной Write Path
 
@@ -14,15 +14,13 @@ kb_apply_update_bundle(project_id="...", bundle_text="<changed # FILE blocks>")
 
 - сохраняет audit copy,
 - применяет DB mutation,
-- перерендеривает projection,
-- запускает deterministic LightRAG graph sync.
+- перерендеривает projection.
 
 ## Обязательный Gate
 
 Перед update:
 
 ```text
-lightrag_health()
 kb_project_status(project_id="...")
 ```
 
@@ -31,7 +29,7 @@ kb_project_status(project_id="...")
 ## Стандартный Цикл
 
 1. Обнови локальный working snapshot.
-2. Собери changed bundle.
+2. Собери changed canonical bundle.
 3. Примени через `kb_apply_update_bundle`.
 4. Проверь telemetry и deterministic readers.
 5. Выполни prune.

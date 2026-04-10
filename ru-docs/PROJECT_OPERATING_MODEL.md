@@ -5,9 +5,9 @@
 ## Core Model
 
 - PostgreSQL хранит canonical project truth.
-- `knowledge_base/{project_id}` — generated projection и audit representation.
-- LightRAG хранит derived runtime state.
-- Локальный Codex-репозиторий — execution snapshot.
+- `knowledge_base/{project_id}` - generated projection и audit representation.
+- Graph runtime PostgreSQL-native (`GRAPH_RUNTIME_BACKEND=postgres`).
+- Локальный Codex-репозиторий - execution snapshot.
 
 ## Bootstrap И Sync
 

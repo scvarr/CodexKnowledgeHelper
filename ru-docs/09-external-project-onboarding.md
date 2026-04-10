@@ -10,7 +10,6 @@
 
 ```text
 kb_list_projects(status="all")
-lightrag_health()
 ```
 
 2. Если проекта нет, создай его:
@@ -40,11 +39,4 @@ kb_get_next_steps(project_id="proj-my-game")
 ```text
 kb_project_readiness(project_id="proj-my-game")
 kb_shadow_diagnostics(project_id="proj-my-game")
-```
-
-7. Проверь LightRAG graph sync path:
-
-```text
-lightrag_ingest_project(project_id="proj-my-game")
-lightrag_sync_changed_project(project_id="proj-my-game")
 ```

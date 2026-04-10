@@ -17,7 +17,6 @@ Use this runbook for create/import/rebuild/reload/drop operations.
 
 - Start destructive operations with `dry_run=true`.
 - `kb_reload_project` is the standard re-import path.
-- `delete_lightrag=true` removes only derived LightRAG runtime state.
 
 ## Notes
 

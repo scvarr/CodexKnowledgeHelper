@@ -21,7 +21,7 @@ from .deterministic_read_service import (
     validate_projection_payload,
 )
 from .bundle_adapter import BundleAdapterResult, build_structured_bundle_from_parsed_files
-from .lightrag_sync_service import get_repo_root, sync_written_project_files
+from .lifecycle_service import get_repo_root
 from .mutation_apply_service import (
     KnowledgeCaptureResult,
     KnowledgeUpdateResult,

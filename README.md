@@ -4,7 +4,7 @@ KnowledgeHelper operates in a DB-authoritative mode:
 
 - PostgreSQL stores canonical project truth.
 - `knowledge_base/{project_id}` stores a generated markdown projection for reading and audit.
-- PostgreSQL is the graph runtime (`GRAPH_RUNTIME_BACKEND=postgres`); no external LightRAG service is required.
+- Graph runtime is PostgreSQL-native (`GRAPH_RUNTIME_BACKEND=postgres`).
 - Branch records store working-state context and do not promote facts into canonical truth automatically.
 
 The MCP server exposes deterministic readers, lifecycle tools, branch tools, and graph runtime tools over stdio.
@@ -22,7 +22,7 @@ Before first run, configure DB once:
 Copy-Item .env.example .env
 ```
 
-`mcp_lightrag` now loads DB settings from environment variables and, if missing, from `.env` (current directory or repository root) and `~/.knowledgehelper.env`.
+`mcp_lightrag` loads DB settings from environment variables and, if missing, from `.env` (current directory or repository root) and `~/.knowledgehelper.env`.
 
 Docker full stack:
 
@@ -35,7 +35,7 @@ docker compose exec knowledgehelper python -m mcp_lightrag.server
 ## Operating Model
 
 ```text
-bundle/update bundle -> DB mutation apply -> markdown projection -> LightRAG derived sync -> Codex MCP query
+bundle/update bundle -> DB mutation apply -> markdown projection -> Codex MCP query
 ```
 
 Rules:
@@ -55,7 +55,7 @@ Lifecycle:
 - `kb_list_projects(...)`
 - `kb_create_project(project_id, title, status="active")`
 - `kb_import_project(project_id, bundle_text)`
-- `kb_rebuild_project_projection(project_id, sync_lightrag=false)`
+- `kb_rebuild_project_projection(project_id)`
 - `kb_reload_project(project_id, bundle_text, ..., dry_run=true, ...)`
 - `kb_drop_project(project_id, dry_run=true, ...)`
 
@@ -90,18 +90,6 @@ Branch work:
 - `kb_get_branch_notes(project_id, branch_id, ...)`
 - `kb_get_branch_tasks(project_id, branch_id)`
 - `kb_get_branch_bootstrap(project_id, branch_id)`
-
-LightRAG graph operations:
-
-- `lightrag_health(...)`
-- `lightrag_ingest_project(...)`
-- `lightrag_sync_changed_project(...)`
-- `lightrag_pipeline_status(...)`
-- `lightrag_track_status(...)`
-
-Breaking change:
-
-- `lightrag_query`, `lightrag_query_context`, and `lightrag_query_compact` were removed from MCP surface.
 
 ## External Workspace Bootstrap
 
@@ -145,7 +133,6 @@ Example transport file:
 - Failed or test cleanup starts with `kb_drop_project(..., dry_run=true)`.
 - Existing project reload/re-import goes through `kb_reload_project(..., bundle_text=...)`.
 - Projection can be rebuilt or deleted without losing canonical DB truth.
-- LightRAG can be resynced from DB-derived projection after rebuild or recovery.
 
 ## Documentation
 
@@ -160,6 +147,6 @@ Example transport file:
 ## Checks
 
 ```powershell
-python -m compileall mcp_lightrag tests parse_lightrag_bundle.py apply_knowledge_update.py
+python -m compileall mcp_lightrag scripts tests
 python -m pytest tests/test_bootstrap_workspace.py tests/test_mcp_tool_refactor.py -q
 ```

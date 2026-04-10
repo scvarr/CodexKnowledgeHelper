@@ -2,7 +2,7 @@
 
 - PostgreSQL хранит canonical project truth.
 - `knowledge_base/{project_id}` хранит generated markdown projection и audit trail representation.
-- LightRAG хранит derived semantic index.
+- Graph runtime PostgreSQL-native (`GRAPH_RUNTIME_BACKEND=postgres`).
 - Локальный Codex-репозиторий является execution snapshot.
 - Bootstrap нужен для materialize/rehydrate локальной projection из KB.
 - Minimal local working set важнее локального архива.

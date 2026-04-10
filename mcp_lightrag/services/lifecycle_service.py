@@ -8,8 +8,6 @@ from ..db.models import MutationOperation, StructuredMutationBundle
 from ..db.repositories import DBRepository, DBSettings
 from ..db.transactions import apply_structured_mutation_bundle
 from ..project import ProjectIngestError, validate_project_id
-from .lightrag_projection_service import projection_doc_file_source_prefix
-from .lightrag_sync_service import get_graph_runtime_backend, sync_written_project_files
 from .mutation_apply_service import capture_project_bundle_text
 from .projection_autosync_service import after_canonical_mutation
 from .projection_render_service import render_project_projection
@@ -114,7 +112,6 @@ def import_project_payload(
         project_id=safe_project_id,
         bundle_text=bundle_text,
         overwrite=False,
-        sync=False,
     )
     return {
         "project_id": safe_project_id,
@@ -143,7 +140,7 @@ def import_project_payload(
     }
 
 
-def rebuild_project_projection_payload(project_id: str, sync_lightrag: bool = False) -> dict[str, Any]:
+def rebuild_project_projection_payload(project_id: str) -> dict[str, Any]:
     safe_project_id = validate_project_id(project_id)
     repo_root = _repo_root()
     settings = DBSettings.from_env()
@@ -156,19 +153,11 @@ def rebuild_project_projection_payload(project_id: str, sync_lightrag: bool = Fa
         allow_auto_rehydrate=True,
     )
     projection = autosync["projection_result"] if autosync["projection_result"] else render_project_projection(repo_root, settings, safe_project_id).as_dict()
-    sync_response = None
-    if sync_lightrag:
-        written_files = [Path(path) for path in autosync["projection_written_files"]]
-        if not written_files:
-            rendered_files = projection.get("rendered_files", [])
-            written_files = [(repo_root / "knowledge_base" / safe_project_id / file_name).resolve() for file_name in rendered_files]
-        sync_response = sync_written_project_files(safe_project_id, written_files=written_files, wait_for_completion=False)
     return {
         "project_id": safe_project_id,
         "applied": True,
         "warnings": autosync["warnings"],
         "projection_result": projection,
-        "sync_response": sync_response,
         "auto_projection_refresh_executed": autosync["auto_projection_refresh_executed"],
         "auto_projection_repair_actions": autosync["auto_projection_repair_actions"],
         "auto_projection_changed_files": autosync["auto_projection_changed_files"],
@@ -184,12 +173,11 @@ def drop_project_payload(
     *,
     dry_run: bool = True,
     delete_projection: bool = True,
-    delete_lightrag: bool = True,
 ) -> dict[str, Any]:
     safe_project_id = validate_project_id(project_id)
     settings = DBSettings.from_env()
     repo_root = _repo_root()
-    report = _build_drop_report(repo_root, settings, safe_project_id, delete_projection=delete_projection, delete_lightrag=delete_lightrag)
+    report = _build_drop_report(repo_root, settings, safe_project_id, delete_projection=delete_projection)
     if dry_run:
         return {
             "project_id": safe_project_id,
@@ -220,7 +208,6 @@ def drop_project_payload(
         "deleted_projection_files_count": deleted_projection_files_count,
         "deleted_doc_ids": [],
         "deleted_entities": [],
-        "lightrag_action": "not_applicable",
         "report": report,
     }
 
@@ -231,7 +218,6 @@ def reload_project_payload(
     bundle_text: str,
     dry_run: bool = True,
     delete_projection: bool = True,
-    delete_lightrag: bool = True,
 ) -> dict[str, Any]:
     safe_project_id = validate_project_id(project_id)
     _validate_reload_source(bundle_text)
@@ -239,7 +225,6 @@ def reload_project_payload(
         safe_project_id,
         dry_run=dry_run,
         delete_projection=delete_projection,
-        delete_lightrag=delete_lightrag,
     )
     if dry_run:
         return {
@@ -345,7 +330,7 @@ def set_branch_status_payload(project_id: str, branch_id: str, status: str) -> d
     }
 
 
-def _build_drop_report(repo_root: Path, settings: DBSettings, project_id: str, *, delete_projection: bool, delete_lightrag: bool) -> dict[str, Any]:
+def _build_drop_report(repo_root: Path, settings: DBSettings, project_id: str, *, delete_projection: bool) -> dict[str, Any]:
     repository = DBRepository(settings)
     project = repository.fetch_one(
         f'SELECT project_id, title, status, metadata_json FROM "{settings.schema}"."projects" WHERE project_id = %s',
@@ -357,13 +342,9 @@ def _build_drop_report(repo_root: Path, settings: DBSettings, project_id: str, *
     ) or {"branch_count": 0}
     projection_dir = repo_root / "knowledge_base" / project_id
     projection_files = sorted(path for path in projection_dir.rglob("*.md")) if projection_dir.is_dir() else []
-    doc_ids: list[str] = []
-    entity_names: list[str] = []
     planned_actions = [f"delete_db_project:{project_id}"]
     if delete_projection and projection_dir.exists():
         planned_actions.append(f"delete_projection_dir:{projection_dir.as_posix()}")
-    if delete_lightrag:
-        planned_actions.append("delete_lightrag:not_applicable_postgres_native_graph")
     return {
         "project": {
             "exists": project is not None,
@@ -375,13 +356,6 @@ def _build_drop_report(repo_root: Path, settings: DBSettings, project_id: str, *
             "exists": projection_dir.is_dir(),
             "path": projection_dir,
             "files_count": len(projection_files),
-        },
-        "lightrag": {
-            "status": "not_applicable",
-            "runtime_backend": get_graph_runtime_backend(),
-            "projection_doc_prefix": projection_doc_file_source_prefix(project_id),
-            "doc_ids": doc_ids,
-            "entity_names": entity_names,
         },
         "planned_actions": planned_actions,
     }
@@ -422,9 +396,11 @@ def _validate_reload_source(bundle_text: str) -> None:
 
 
 def _repo_root() -> Path:
-    from .lightrag_sync_service import get_repo_root
+    return Path(__file__).resolve().parents[2]
 
-    return get_repo_root()
+
+def get_repo_root() -> Path:
+    return _repo_root()
 
 
 def _as_string(value: Any) -> str:

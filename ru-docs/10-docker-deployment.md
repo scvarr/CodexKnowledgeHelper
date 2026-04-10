@@ -6,7 +6,6 @@
 
 - PostgreSQL
 - bootstrap SQL runner
-- LightRAG
 - KnowledgeHelper runtime container
 
 ## Старт
@@ -20,16 +19,14 @@ docker compose up -d --build
 ```powershell
 docker compose ps
 docker compose logs postgres_rag --tail=100
-docker compose logs lightrag --tail=100
 docker compose logs knowledgehelper --tail=100
 ```
 
 ## Runtime Defaults
 
 - PostgreSQL bind: `127.0.0.1:15432`
-- LightRAG bind: `127.0.0.1:9621`
 - Canonical DB: `project_memory`
-- Derived LightRAG DB: `lightrag`
+- Graph runtime backend: `postgres` (in-process DB-native graph runtime)
 
 ## Bootstrap
 

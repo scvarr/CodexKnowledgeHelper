@@ -37,11 +37,11 @@ class LifecycleServiceTests(unittest.TestCase):
         apply_branch_schema_extension(self.settings)
         self.project_id = "proj-lifecycle"
         self.root = self.make_root("lifecycle_service")
-        import mcp_lightrag.services.lightrag_sync_service as sync_module
+        import mcp_lightrag.services.lifecycle_service as lifecycle_module
 
-        self.original_repo_root = sync_module.get_repo_root
-        sync_module.get_repo_root = lambda: self.root
-        self.addCleanup(lambda: setattr(sync_module, "get_repo_root", self.original_repo_root))
+        self.original_repo_root = lifecycle_module.get_repo_root
+        lifecycle_module.get_repo_root = lambda: self.root
+        self.addCleanup(lambda: setattr(lifecycle_module, "get_repo_root", self.original_repo_root))
         self._cleanup_project()
 
     def tearDown(self) -> None:
@@ -115,19 +115,18 @@ class LifecycleServiceTests(unittest.TestCase):
         project_dir = self.root / "knowledge_base" / self.project_id
         self.assertTrue(project_dir.is_dir())
 
-        rebuilt = rebuild_project_projection_payload(self.project_id, sync_lightrag=False)
+        rebuilt = rebuild_project_projection_payload(self.project_id)
         self.assertTrue(rebuilt["applied"])
 
         dry_run = drop_project_payload(self.project_id)
         self.assertTrue(dry_run["dry_run"])
         self.assertIn("delete_db_project:proj-lifecycle", dry_run["planned_actions"])
 
-        dropped = drop_project_payload(self.project_id, dry_run=False, delete_projection=True, delete_lightrag=True)
+        dropped = drop_project_payload(self.project_id, dry_run=False, delete_projection=True)
         self.assertTrue(dropped["applied"])
         self.assertFalse(project_dir.exists())
         self.assertEqual(dropped["deleted_doc_ids"], [])
         self.assertEqual(dropped["deleted_entities"], [])
-        self.assertEqual(dropped["lightrag_action"], "not_applicable")
 
         with psycopg.connect(self.settings.dsn) as conn:
             with conn.cursor() as cur:
@@ -189,7 +188,7 @@ class LifecycleServiceTests(unittest.TestCase):
                 )
                 self.assertEqual(cur.fetchone()[0], "Use lifecycle tools.")
 
-        dropped = drop_project_payload(self.project_id, dry_run=False, delete_projection=True, delete_lightrag=False)
+        dropped = drop_project_payload(self.project_id, dry_run=False, delete_projection=True)
         self.assertTrue(dropped["applied"])
         with psycopg.connect(self.settings.dsn) as conn:
             with conn.cursor() as cur:

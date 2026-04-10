@@ -12,7 +12,6 @@ Copy selected skill folders into `$CODEX_HOME/skills` and restart Codex session.
 
 - `kb-capture-project`
 - `kb-update-project`
-- `kb-sync-to-lightrag`
 - `kb-query-context`
 - `kb-merge-sources`
 - `kb-bootstrap-new-project`

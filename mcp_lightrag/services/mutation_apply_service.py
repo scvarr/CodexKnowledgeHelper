@@ -2,9 +2,8 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
-import inspect
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 from parse_lightrag_bundle import maybe_split_files, normalize_bundle_text, parse_bundle, sanitize_relative_path
 
@@ -73,36 +72,13 @@ def _timestamp(timestamp: str | None) -> str:
     return timestamp or datetime.now().strftime("%Y%m%d-%H%M%S")
 
 
-def _sync_if_requested(
-    project_id: str,
-    sync: bool,
-    written_files: list[Path],
-    sync_func: Callable[[str], dict[str, Any]] | None,
-) -> dict[str, Any] | None:
-    if not sync:
-        return None
-    if sync_func is None:
-        from .lightrag_sync_service import sync_written_project_files
-
-        sync_func = sync_written_project_files
-    try:
-        signature = inspect.signature(sync_func)
-    except (TypeError, ValueError):
-        signature = None
-    if signature is not None and "written_files" in signature.parameters:
-        return sync_func(project_id, written_files=written_files)
-    return sync_func(project_id)
-
-
 def capture_project_bundle_text(
     *,
     repo_root: Path,
     project_id: str,
     bundle_text: str,
     overwrite: bool = False,
-    sync: bool = True,
     timestamp: str | None = None,
-    sync_func: Callable[[str], dict[str, Any]] | None = None,
 ) -> KnowledgeCaptureResult:
     safe_project_id = validate_project_id(project_id)
     parsed, parse_warnings = _parse_legacy_bundle(safe_project_id, bundle_text)
@@ -142,12 +118,11 @@ def capture_project_bundle_text(
         allow_auto_rehydrate=True,
     )
     written_files = [Path(path) for path in autosync["projection_written_files"]]
-    sync_response = _sync_if_requested(safe_project_id, sync, written_files, sync_func)
     return KnowledgeCaptureResult(
         project_id=safe_project_id,
         audit_path=audit_path,
         written_files=written_files,
-        sync_response=sync_response,
+        sync_response=None,
         warnings=[*parse_warnings, *adapter_result.warnings, *mutation_result.warnings, *autosync["warnings"]],
         mutation_result=asdict(mutation_result),
         auto_projection_refresh_executed=bool(autosync["auto_projection_refresh_executed"]),
@@ -165,9 +140,7 @@ def apply_knowledge_update_text(
     repo_root: Path,
     project_id: str,
     bundle_text: str,
-    sync: bool = False,
     timestamp: str | None = None,
-    sync_func: Callable[[str], dict[str, Any]] | None = None,
 ) -> KnowledgeUpdateResult:
     safe_project_id = validate_project_id(project_id)
     parsed, parse_warnings = _parse_legacy_bundle(safe_project_id, bundle_text)
@@ -206,12 +179,11 @@ def apply_knowledge_update_text(
         allow_auto_rehydrate=True,
     )
     written_files = [Path(path) for path in autosync["projection_written_files"]]
-    sync_response = _sync_if_requested(safe_project_id, sync, written_files, sync_func)
     return KnowledgeUpdateResult(
         project_id=safe_project_id,
         audit_path=audit_path,
         written_files=written_files,
-        sync_response=sync_response,
+        sync_response=None,
         warnings=[*parse_warnings, *adapter_result.warnings, *mutation_result.warnings, *autosync["warnings"]],
         mutation_result=asdict(mutation_result),
         auto_projection_refresh_executed=bool(autosync["auto_projection_refresh_executed"]),

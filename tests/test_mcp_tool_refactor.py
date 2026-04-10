@@ -5,7 +5,6 @@ import unittest
 from unittest.mock import patch
 
 from mcp_lightrag.mcp_tools.capture_tools import kb_apply_update_bundle as tool_kb_apply_update_bundle, kb_capture_project_bundle
-from mcp_lightrag.mcp_tools.lightrag_tools import lightrag_ingest_project, lightrag_sync_changed_project
 from mcp_lightrag.mcp_tools.read_tools import kb_bootstrap_projection, kb_get_project_state, kb_project_status
 from mcp_lightrag.server import (
     kb_apply_update_bundle,
@@ -37,11 +36,6 @@ from mcp_lightrag.server import (
     kb_project_status as server_kb_project_status,
     kb_set_branch_status,
     kb_validate_projection,
-    lightrag_health,
-    lightrag_ingest_project as server_lightrag_ingest_project,
-    lightrag_pipeline_status,
-    lightrag_sync_changed_project as server_lightrag_sync_changed_project,
-    lightrag_track_status,
 )
 from mcp_lightrag.services.mutation_apply_service import KnowledgeCaptureResult, KnowledgeUpdateResult
 from mcp_lightrag.services.deterministic_read_service import ChangedFilesResponse, ProjectStatusResponse
@@ -80,11 +74,13 @@ class MCPToolRefactorTests(unittest.TestCase):
         self.assertTrue(callable(kb_get_branch_tasks))
         self.assertTrue(callable(kb_get_branch_bootstrap))
         self.assertTrue(callable(kb_create_merge_draft))
-        self.assertTrue(callable(lightrag_health))
-        self.assertTrue(callable(server_lightrag_ingest_project))
-        self.assertTrue(callable(server_lightrag_sync_changed_project))
-        self.assertTrue(callable(lightrag_pipeline_status))
-        self.assertTrue(callable(lightrag_track_status))
+        import mcp_lightrag.server as server_module
+
+        self.assertFalse(hasattr(server_module, "lightrag_health"))
+        self.assertFalse(hasattr(server_module, "lightrag_ingest_project"))
+        self.assertFalse(hasattr(server_module, "lightrag_sync_changed_project"))
+        self.assertFalse(hasattr(server_module, "lightrag_pipeline_status"))
+        self.assertFalse(hasattr(server_module, "lightrag_track_status"))
 
     def test_capture_tool_keeps_payload_shape(self) -> None:
         fake_result = KnowledgeCaptureResult(
@@ -97,7 +93,7 @@ class MCPToolRefactorTests(unittest.TestCase):
         )
         with patch("mcp_lightrag.mcp_tools.capture_tools.get_repo_root", return_value=Path("E:/KnowledgeHelper")):
             with patch("mcp_lightrag.mcp_tools.capture_tools.capture_project_bundle_text", return_value=fake_result):
-                payload = kb_capture_project_bundle("proj-test", "# FILE: 00_project.md\n# Project\n", sync=True)
+                payload = kb_capture_project_bundle("proj-test", "# FILE: 00_project.md\n# Project\n")
 
         self.assertEqual(
             set(payload),
@@ -169,25 +165,11 @@ class MCPToolRefactorTests(unittest.TestCase):
         self.assertEqual(state["project_id"], "proj-test")
         state_mock.assert_called_once_with("proj-test")
 
-    def test_lightrag_tool_routing_stays_service_based(self) -> None:
-        with patch("mcp_lightrag.mcp_tools.lightrag_tools.ingest_project", return_value={"status": "ok"}) as ingest_mock:
-            result = lightrag_ingest_project("proj-test", wait_for_completion=False)
-        self.assertEqual(result, {"status": "ok"})
-        ingest_mock.assert_called_once_with(
-            "proj-test",
-            wait_for_completion=False,
-            track_timeout_seconds=None,
-            poll_interval_seconds=None,
-        )
+    def test_server_surface_does_not_expose_lightrag_api_tools(self) -> None:
+        import mcp_lightrag.server as server_module
 
-        with patch("mcp_lightrag.mcp_tools.lightrag_tools.sync_changed_project", return_value={"status": "ok"}) as sync_mock:
-            result = lightrag_sync_changed_project("proj-test", base_ref="HEAD~2", wait_for_completion=False)
-        self.assertEqual(result, {"status": "ok"})
-        sync_mock.assert_called_once_with(
-            "proj-test",
-            base_ref="HEAD~2",
-            wait_for_completion=False,
-            pipeline_timeout_seconds=None,
-            track_timeout_seconds=None,
-            poll_interval_seconds=None,
-        )
+        self.assertFalse(hasattr(server_module, "lightrag_health"))
+        self.assertFalse(hasattr(server_module, "lightrag_ingest_project"))
+        self.assertFalse(hasattr(server_module, "lightrag_sync_changed_project"))
+        self.assertFalse(hasattr(server_module, "lightrag_pipeline_status"))
+        self.assertFalse(hasattr(server_module, "lightrag_track_status"))

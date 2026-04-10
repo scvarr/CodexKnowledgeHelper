@@ -17,4 +17,4 @@ except ModuleNotFoundError:
             return None
 
 
-mcp = FastMCP("lightrag")
+mcp = FastMCP("knowledgehelper")

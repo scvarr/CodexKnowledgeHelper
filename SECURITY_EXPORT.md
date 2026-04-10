@@ -1,13 +1,16 @@
 # SECURITY_EXPORT
 
-This repository is prepared for public sharing.
+This repository is a clean export intended for external sharing and testing.
 
-Do not commit:
-- Any `.env` file with real credentials.
-- `knowledge_base/`, `source/`, `source_updates/`, `others/`, `pre_light/` runtime data.
-- Benchmark outputs and private reports.
+## Never commit
 
-Before publishing:
-1. Run `git ls-files` and ensure forbidden paths above are absent.
-2. Run a secret scan for `API_KEY`, `PASSWORD`, `DSN`, and private key markers.
-3. Run tests and docker smoke checks in isolated clean profile/ports.
+- Real `.env` files or any secrets/tokens/passwords.
+- `knowledge_base/`, `source/`, `source_updates/`, `others/`, `pre_light/`.
+- Local benchmark outputs and reports.
+- Local database dumps or runtime logs.
+
+## Pre-push checklist
+
+1. Run `git ls-files` and confirm excluded paths are absent.
+2. Run a secret scan over tracked files.
+3. Verify `.env.example` is the only env file in git.

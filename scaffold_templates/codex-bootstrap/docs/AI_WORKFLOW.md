@@ -23,7 +23,7 @@ Quickstart:
 ## 3. Work
 
 - Работать только в рамках active task и current focus.
-- При нехватке контекста добирать его из deterministic readers или LightRAG по demand.
+- При нехватке контекста добирать его из deterministic readers по demand.
 - Не materialize исторический архив по умолчанию.
 
 ## 4. Sync

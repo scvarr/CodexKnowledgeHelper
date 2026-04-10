@@ -27,7 +27,7 @@ python scripts/rehydrate_from_projection.py --projection-file .codex/tmp/proj-my
 ## 2. Work
 
 - работай только в рамках current focus;
-- добирай недостающий контекст из deterministic readers / LightRAG;
+- добирай недостающий контекст из deterministic readers;
 - держи локальный `/ai` минимальным working snapshot.
 
 ## 3. Sync After Meaningful Step

@@ -12,7 +12,6 @@ from mcp_lightrag.db.repositories import DBSettings
 from mcp_lightrag.db.schema import apply_branch_schema_extension, apply_schema_mvp
 from mcp_lightrag.db.transactions import apply_structured_mutation_bundle
 from mcp_lightrag.mcp_tools.read_tools import kb_project_readiness, kb_shadow_diagnostics
-from mcp_lightrag.services.lightrag_projection_service import update_lightrag_sync_state
 from mcp_lightrag.services.projection_render_service import render_project_projection
 
 
@@ -90,12 +89,6 @@ class ShadowModeTests(unittest.TestCase):
         render_project_projection(self.root, self.settings, self.project_id)
 
     def test_shadow_diagnostics_reports_ready_when_in_sync(self) -> None:
-        update_lightrag_sync_state(
-            self.settings,
-            self.project_id,
-            section_names=["00_project", "03_decisions", "04_hypotheses", "05_backlog", "06_components", "07_links", "graph_entities", "graph_relations"],
-        )
-
         diagnostics = kb_shadow_diagnostics(self.project_id)
         readiness = kb_project_readiness(self.project_id)
 
@@ -106,11 +99,6 @@ class ShadowModeTests(unittest.TestCase):
         self.assertEqual(readiness["stale_lightrag_sections"], [])
 
     def test_shadow_diagnostics_self_heals_projection_drift(self) -> None:
-        update_lightrag_sync_state(
-            self.settings,
-            self.project_id,
-            section_names=["00_project", "03_decisions", "04_hypotheses", "05_backlog", "06_components", "07_links"],
-        )
         backlog = self.root / "knowledge_base" / self.project_id / "05_backlog.md"
         backlog.write_text(backlog.read_text(encoding="utf-8") + "\nmanual drift\n", encoding="utf-8")
 
@@ -127,19 +115,6 @@ class ShadowModeTests(unittest.TestCase):
         self.assertIn(diagnostics["overall_status"], {"ready", "warning", "not_ready"})
 
     def test_shadow_diagnostics_reports_degraded_graph_sync_explicitly(self) -> None:
-        update_lightrag_sync_state(
-            self.settings,
-            self.project_id,
-            section_names=["00_project", "03_decisions", "04_hypotheses", "05_backlog", "06_components", "07_links"],
-        )
-        update_lightrag_sync_state(
-            self.settings,
-            self.project_id,
-            section_names=["graph_entities", "graph_relations"],
-            warnings=["/graph/entity/create: graph_server_bug (HTTP 500): Internal Server Error"],
-            degraded=True,
-        )
-
         diagnostics = kb_shadow_diagnostics(self.project_id)
         readiness = kb_project_readiness(self.project_id)
 

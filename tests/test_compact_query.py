@@ -36,23 +36,14 @@ class GraphOnlyToolSurfaceTests(unittest.TestCase):
         self.assertFalse(hasattr(server_module, "lightrag_query_context"))
         self.assertFalse(hasattr(server_module, "lightrag_query_compact"))
 
-    def test_lightrag_track_status_returns_not_applicable_payload(self) -> None:
-        result = server_module.lightrag_track_status("insert_123")
-
-        self.assertEqual(
-            result,
-            {
-                "status": "not_applicable",
-                "reason": "graph_only_sync_has_no_document_track",
-            },
-        )
-
     def test_operational_tools_remain_available(self) -> None:
-        health = server_module.lightrag_health()
-        pipeline = server_module.lightrag_pipeline_status()
-        self.assertIn(health.get("status"), {"healthy", "degraded"})
-        self.assertEqual(health.get("runtime_backend"), "postgres")
-        self.assertEqual(pipeline.get("status"), "not_applicable")
+        self.assertTrue(callable(server_module.kb_project_status))
+        self.assertTrue(callable(server_module.kb_get_project_state))
+        self.assertFalse(hasattr(server_module, "lightrag_health"))
+        self.assertFalse(hasattr(server_module, "lightrag_ingest_project"))
+        self.assertFalse(hasattr(server_module, "lightrag_sync_changed_project"))
+        self.assertFalse(hasattr(server_module, "lightrag_pipeline_status"))
+        self.assertFalse(hasattr(server_module, "lightrag_track_status"))
 
 
 if __name__ == "__main__":

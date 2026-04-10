@@ -33,5 +33,4 @@ This directory is the canonical documentation source for external Codex usage.
 
 - PostgreSQL (`project_memory`) is canonical project memory.
 - `knowledge_base/{project_id}` is generated projection and audit layer.
-- LightRAG is derived runtime state, synced deterministically from DB.
 - External workspaces must write through MCP tools, not direct file edits in `knowledge_base`.

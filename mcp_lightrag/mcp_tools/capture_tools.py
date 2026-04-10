@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import Any
 
 from .registry import mcp
-from ..services.lightrag_sync_service import get_repo_root, sync_written_project_files
+from ..services.lifecycle_service import get_repo_root
 from ..services.mutation_apply_service import apply_knowledge_update_text, capture_project_bundle_text
 
 
@@ -12,16 +12,13 @@ def kb_capture_project_bundle(
     project_id: str,
     bundle_text: str,
     overwrite: bool = False,
-    sync: bool = True,
 ) -> dict[str, Any]:
-    """Create a canonical project from a full KnowledgeHelper bundle and optionally sync it to LightRAG."""
+    """Create a canonical project from a full KnowledgeHelper bundle."""
     result = capture_project_bundle_text(
         repo_root=get_repo_root(),
         project_id=project_id,
         bundle_text=bundle_text,
         overwrite=overwrite,
-        sync=sync,
-        sync_func=sync_written_project_files,
     )
     return {
         "project_id": result.project_id,
@@ -45,15 +42,12 @@ def kb_capture_project_bundle(
 def kb_apply_update_bundle(
     project_id: str,
     bundle_text: str,
-    sync: bool = True,
 ) -> dict[str, Any]:
-    """Apply changed canonical FILE blocks and optionally sync changed files to LightRAG."""
+    """Apply changed canonical FILE blocks."""
     result = apply_knowledge_update_text(
         repo_root=get_repo_root(),
         project_id=project_id,
         bundle_text=bundle_text,
-        sync=sync,
-        sync_func=sync_written_project_files,
     )
     mutation_applied = bool((result.mutation_result or {}).get("applied", False))
     status_reason = "mutation_applied"

@@ -30,8 +30,8 @@ from ..services.deterministic_read_service import (
     list_work_branches_payload,
     validate_projection_payload,
 )
+from ..services.lifecycle_service import get_repo_root
 from ..services.projection_autosync_service import ensure_projection_fresh_on_read
-from ..services.lightrag_sync_service import get_repo_root
 from ..services.project_status_service import build_project_status_payload
 from ..services.shadow_mode_service import build_project_readiness_payload, build_shadow_diagnostics_payload
 from ..db.repositories import DBSettings

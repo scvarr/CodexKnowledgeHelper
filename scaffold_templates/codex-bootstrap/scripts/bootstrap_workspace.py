@@ -120,20 +120,6 @@ def parse_args() -> argparse.Namespace:
         action="store_false",
         help="Keep generated projection directory on disk.",
     )
-    drop_parser.add_argument(
-        "--delete-lightrag",
-        dest="delete_lightrag",
-        action="store_true",
-        default=True,
-        help="Delete derived LightRAG runtime state (default).",
-    )
-    drop_parser.add_argument(
-        "--keep-lightrag",
-        dest="delete_lightrag",
-        action="store_false",
-        help="Keep derived LightRAG runtime state.",
-    )
-
     validate_parser = subparsers.add_parser(
         "validate-bundle",
         help="Preflight-validate an update bundle before kb_apply_update_bundle.",
@@ -164,7 +150,6 @@ def main() -> int:
             project_id=args.project_id,
             execute=args.execute,
             delete_projection=args.delete_projection,
-            delete_lightrag=args.delete_lightrag,
         )
     if args.command == "validate-bundle":
         return _handle_validate_bundle(
@@ -331,14 +316,12 @@ def _handle_drop_project(
     project_id: str,
     execute: bool,
     delete_projection: bool,
-    delete_lightrag: bool,
 ) -> int:
     try:
         result = _drop_project_payload(
             project_id=project_id,
             dry_run=not execute,
             delete_projection=delete_projection,
-            delete_lightrag=delete_lightrag,
         )
     except Exception as exc:
         print(f"[ERROR] drop-project failed: {exc}")
@@ -356,7 +339,6 @@ def _handle_drop_project(
 
     project_report = report.get("project") if isinstance(report.get("project"), dict) else {}
     projection_report = report.get("projection") if isinstance(report.get("projection"), dict) else {}
-    lightrag_report = report.get("lightrag") if isinstance(report.get("lightrag"), dict) else {}
 
     if not execute:
         print(f"[DRY-RUN] planned_actions: {len(planned_actions)}")
@@ -364,8 +346,6 @@ def _handle_drop_project(
             print(f"  - {action}")
         print(f"[DRY-RUN] project.exists: {bool(project_report.get('exists'))}")
         print(f"[DRY-RUN] projection.exists: {bool(projection_report.get('exists'))}")
-        print(f"[DRY-RUN] lightrag.doc_ids: {len(lightrag_report.get('doc_ids') or [])}")
-        print(f"[DRY-RUN] lightrag.entities: {len(lightrag_report.get('entity_names') or [])}")
         return 0
 
     applied = bool(result.get("applied"))
@@ -381,7 +361,6 @@ def _drop_project_payload(
     project_id: str,
     dry_run: bool,
     delete_projection: bool,
-    delete_lightrag: bool,
 ) -> dict[str, Any]:
     try:
         from mcp_lightrag.services.lifecycle_service import drop_project_payload
@@ -395,7 +374,6 @@ def _drop_project_payload(
         project_id=project_id,
         dry_run=dry_run,
         delete_projection=delete_projection,
-        delete_lightrag=delete_lightrag,
     )
 
 

@@ -15,20 +15,20 @@
 ## Правила Безопасности
 
 - Любой destructive path начинай с `dry_run=true`.
-- `kb_reload_project` — стандартный re-import path.
-- `delete_lightrag=true` удаляет только derived LightRAG runtime state.
+- `kb_reload_project` - стандартный re-import path.
 
 ## Примечание
 
 `knowledge_base/{project_id}` можно rebuild/delete без потери canonical DB truth.
+
 ## CLI Drop Workflow
 
-��������� ������� CLI ���������� �� �� canonical ������ ��������, ��� � `kb_drop_project`.
+Локальная команда CLI использует ту же canonical логику удаления, что и `kb_drop_project`.
 
 ```powershell
-# ���������� preview (dry-run �� ���������)
+# Безопасный preview (dry-run по умолчанию)
 python scripts/bootstrap_workspace.py drop-project --project-id "proj-autonomous-core"
 
-# ��������� ��������
+# Выполнить удаление
 python scripts/bootstrap_workspace.py drop-project --project-id "proj-autonomous-core" --execute
 ```

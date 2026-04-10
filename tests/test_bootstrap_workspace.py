@@ -434,7 +434,6 @@ class BootstrapWorkspaceTests(unittest.TestCase):
             "report": {
                 "project": {"exists": True},
                 "projection": {"exists": True},
-                "lightrag": {"doc_ids": ["doc-1"], "entity_names": ["proj-test::__root__"]},
             },
         }
 
@@ -443,7 +442,6 @@ class BootstrapWorkspaceTests(unittest.TestCase):
                 project_id="proj-test",
                 execute=False,
                 delete_projection=True,
-                delete_lightrag=True,
             )
 
         self.assertEqual(code, 0)
@@ -451,7 +449,6 @@ class BootstrapWorkspaceTests(unittest.TestCase):
             project_id="proj-test",
             dry_run=True,
             delete_projection=True,
-            delete_lightrag=True,
         )
 
     def test_drop_project_execute_switches_to_destructive_mode(self) -> None:
@@ -467,7 +464,6 @@ class BootstrapWorkspaceTests(unittest.TestCase):
             "report": {
                 "project": {"exists": True},
                 "projection": {"exists": True},
-                "lightrag": {"doc_ids": ["doc-1"], "entity_names": ["proj-test::__root__"]},
             },
         }
 
@@ -476,7 +472,6 @@ class BootstrapWorkspaceTests(unittest.TestCase):
                 project_id="proj-test",
                 execute=True,
                 delete_projection=True,
-                delete_lightrag=True,
             )
 
         self.assertEqual(code, 0)
@@ -484,18 +479,16 @@ class BootstrapWorkspaceTests(unittest.TestCase):
             project_id="proj-test",
             dry_run=False,
             delete_projection=True,
-            delete_lightrag=True,
         )
 
     def test_drop_project_supports_keep_flags(self) -> None:
         module = self.load_script_module()
-        with patch("sys.argv", ["bootstrap_workspace.py", "drop-project", "--project-id", "proj-test", "--keep-projection", "--keep-lightrag"]):
+        with patch("sys.argv", ["bootstrap_workspace.py", "drop-project", "--project-id", "proj-test", "--keep-projection"]):
             args = module.parse_args()
 
         self.assertEqual(args.command, "drop-project")
         self.assertFalse(args.execute)
         self.assertFalse(args.delete_projection)
-        self.assertFalse(args.delete_lightrag)
 
     def test_drop_project_fails_for_invalid_project_id(self) -> None:
         root = self.make_root("drop_project_invalid")

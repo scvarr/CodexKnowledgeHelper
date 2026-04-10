@@ -12,7 +12,6 @@
 
 - `kb-capture-project`
 - `kb-update-project`
-- `kb-sync-to-lightrag`
 - `kb-query-context`
 - `kb-merge-sources`
 - `kb-bootstrap-new-project`

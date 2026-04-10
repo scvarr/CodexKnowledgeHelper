@@ -14,15 +14,13 @@ This path:
 
 - stores audit copy,
 - applies DB mutation,
-- re-renders projection,
-- triggers deterministic LightRAG graph sync.
+- re-renders projection.
 
 ## Required Gate
 
 Before update:
 
 ```text
-lightrag_health()
 kb_project_status(project_id="...")
 ```
 

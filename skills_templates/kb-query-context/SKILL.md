@@ -1,6 +1,6 @@
-﻿---
+---
 name: kb-query-context
-description: Query project context from the LightRAG derived index through KnowledgeHelper MCP tools. Use when Codex needs project memory, decisions, backlog, components, or references from an indexed project.
+description: Query project context from deterministic KnowledgeHelper MCP readers. Use when Codex needs project memory, decisions, backlog, components, links, and next steps.
 ---
 # Языковое правило
 
@@ -9,15 +9,11 @@ description: Query project context from the LightRAG derived index through Knowl
 
 # KB Query Context
 
-Use this template when Codex needs project context from the LightRAG derived index.
+Use this template when Codex needs project context from canonical DB-backed readers.
 
 ## Workflow
 
-1. Prefer `lightrag_query_context` over `lightrag_query` when using results as working evidence.
-2. Include the exact `project_id` in the query.
-3. Use `mode="mix"` by default.
-4. Ask for references and chunk content when debugging retrieval quality.
-5. Treat LightRAG output as derived context and verify important facts against deterministic DB-backed readers when editing.
-6. If LightRAG returns stale data from an external project, prepare changed FILE blocks and call `kb_apply_update_bundle`.
-7. Use `kb_project_status(project_id)` when you need to confirm canonical/audit state before querying.
-
+1. Start with `kb_project_status(project_id)` and `kb_get_project_overview(project_id)`.
+2. Pull focused slices: `kb_get_active_tasks`, `kb_get_decisions`, `kb_get_components`, `kb_get_links`, `kb_get_next_steps`.
+3. Use `kb_get_source_refs` when source traceability is required.
+4. If context is stale, prepare changed FILE blocks and call `kb_apply_update_bundle`.

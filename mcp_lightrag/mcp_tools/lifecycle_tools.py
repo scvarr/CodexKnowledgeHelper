@@ -34,9 +34,9 @@ def kb_import_project(project_id: str, bundle_text: str) -> dict[str, Any]:
 
 
 @mcp.tool()
-def kb_rebuild_project_projection(project_id: str, sync_lightrag: bool = False) -> dict[str, Any]:
-    """Re-render DB-derived markdown projection and optionally resync LightRAG."""
-    return rebuild_project_projection_payload(project_id, sync_lightrag=sync_lightrag)
+def kb_rebuild_project_projection(project_id: str) -> dict[str, Any]:
+    """Re-render DB-derived markdown projection."""
+    return rebuild_project_projection_payload(project_id)
 
 
 @mcp.tool()
@@ -45,7 +45,6 @@ def kb_reload_project(
     bundle_text: str,
     dry_run: bool = True,
     delete_projection: bool = True,
-    delete_lightrag: bool = True,
 ) -> dict[str, Any]:
     """Preview or perform drop-and-reimport for a project."""
     return reload_project_payload(
@@ -53,7 +52,6 @@ def kb_reload_project(
         bundle_text=bundle_text,
         dry_run=dry_run,
         delete_projection=delete_projection,
-        delete_lightrag=delete_lightrag,
     )
 
 
@@ -62,14 +60,12 @@ def kb_drop_project(
     project_id: str,
     dry_run: bool = True,
     delete_projection: bool = True,
-    delete_lightrag: bool = True,
 ) -> dict[str, Any]:
-    """Preview or perform project deletion from DB, projection, and LightRAG."""
+    """Preview or perform project deletion from DB and projection."""
     return drop_project_payload(
         project_id,
         dry_run=dry_run,
         delete_projection=delete_projection,
-        delete_lightrag=delete_lightrag,
     )
 
 
